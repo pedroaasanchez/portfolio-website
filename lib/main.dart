@@ -60,7 +60,7 @@ class _MyHomePageState extends State<MyHomePage> {
     Widget page;
     switch (selectedIndex) {
       case 0:
-        page = HeaderSection();
+        page = HeroHeader();
         break;
       case 1:
         page = FavoritesPage();
@@ -117,81 +117,146 @@ class FavoritesPage extends StatelessWidget {
   }
 }
 
-class HeaderSection extends StatelessWidget {
+class HeroHeader extends StatelessWidget {
+  const HeroHeader({super.key});
+
   @override
   Widget build(BuildContext context) {
-    var appState = context.watch<MyAppState>();
+    // LayoutBuilder is the key to making this responsive.
+    // It gives us the constraints (like max width) of the parent widget.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // We define a breakpoint. If the screen is narrower than this,
+        // we use the mobile layout. Otherwise, we use the desktop layout.
+        const double breakpoint = 600.0;
+        if (constraints.maxWidth < breakpoint) {
+          return _buildMobileLayout(context);
+        } else {
+          return _buildDesktopLayout(context);
+        }
+      },
+    );
+  }
 
-    return Center(
+  /// Builds the layout for narrow screens (e.g., mobile).
+  Widget _buildMobileLayout(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              Text(
-                'Pedro Sanchez',
-                style: Theme.of(context).textTheme.displayLarge,
-              ),
-              SizedBox(
-                width: 150,
-                height: 150,
-                child: Image.asset(
-                  'assets/images/pedro-portrait-bw.jpg',
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ],
+          // Using ClipRRect to make the image circular
+          ClipRRect(
+            borderRadius: BorderRadius.circular(100.0),
+            child: Image.asset(
+              'assets/images/pedro-portrait-bw.jpg',
+              width: 200,
+              height: 200,
+              fit: BoxFit.cover,
+            ),
           ),
-          SizedBox(height: 10),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: Icon(FontAwesomeIcons.github),
-                onPressed: () async {
-                  final Uri url = Uri.parse(
-                    'https://github.com/pedroaasanchez',
-                  );
-                  if (!await launchUrl(url)) {
-                    throw Exception('Could not launch $url');
-                  }
-                },
-              ),
-              IconButton(
-                icon: Icon(FontAwesomeIcons.linkedin),
-                onPressed: () async {
-                  final Uri url = Uri.parse(
-                    'https://www.linkedin.com/in/pedroaasanchez',
-                  );
-                  if (!await launchUrl(url)) {
-                    throw Exception('Could not launch $url');
-                  }
-                },
-              ),
-              IconButton(
-                icon: Icon(FontAwesomeIcons.envelope),
-                onPressed: () async {
-                  final Uri url = Uri.parse('mailto:you@example.com');
-                  if (!await launchUrl(url)) {
-                    throw Exception('Could not launch $url');
-                  }
-                },
-              ),
-              IconButton(
-                icon: Icon(FontAwesomeIcons.phone),
-                onPressed: () async {
-                  final Uri url = Uri.parse('tel:+0000000000');
-                  if (!await launchUrl(url)) {
-                    throw Exception('Could not launch $url');
-                  }
-                },
-              ),
-            ],
+          const SizedBox(height: 24),
+          Text(
+            'Pedro Sanchez',
+            style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
+            textAlign: TextAlign.center,
           ),
+          const SizedBox(height: 12),
+          Text(
+            'Applied Computer Science Graduate & Software Developer',
+            style: Theme.of(context).textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          const LinkIcons(),
         ],
       ),
+    );
+  }
+
+  /// Builds the layout for wide screens (e.g., desktop).
+  Widget _buildDesktopLayout(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 50),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Using Expanded to make the layout flexible.
+          //const Spacer(), // Pushes content to the center
+          ClipRRect(
+             borderRadius: BorderRadius.circular(125.0),
+            child: Image.asset(
+              'assets/images/pedro-portrait-bw.jpg',
+              width: 250,
+              height: 250,
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(width: 50),
+          //Spacer(),
+          // Flexible allows the column to take up space but not overflow.
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Pedro Sanchez',
+                  style: Theme.of(context).textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  'Applied Computer Science Graduate & Software Developer',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 30),
+                const LinkIcons(),
+              ],
+            ),
+          ),
+          //const Spacer(), // Pushes content to the center
+        ],
+      ),
+    );
+  }
+}
+
+class LinkIcons extends StatelessWidget {
+  const LinkIcons({super.key});
+
+  // A helper method to create a reusable IconButton.
+  Widget _buildIcon(IconData icon, String url) {
+    return IconButton(
+      icon: FaIcon(icon),
+      iconSize: 28.0,
+      splashRadius: 28.0,
+      onPressed: () async {
+        final Uri uri = Uri.parse(url);
+        if (!await launchUrl(uri)) {
+          // You can add better error handling here, like a SnackBar.
+          debugPrint('Could not launch $uri');
+        }
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Using a Wrap widget is better than a Row for responsiveness.
+    // It will automatically wrap the icons to the next line if there's
+    // not enough horizontal space.
+    return Wrap(
+      spacing: 16.0, // Horizontal space between icons
+      runSpacing: 16.0, // Vertical space if they wrap
+      alignment: WrapAlignment.start,
+      children: [
+        _buildIcon(FontAwesomeIcons.github, 'https://github.com/pedroaasanchez'),
+        _buildIcon(FontAwesomeIcons.linkedin, 'https://www.linkedin.com/in/pedroaasanchez'),
+        _buildIcon(FontAwesomeIcons.envelope, 'mailto:you@example.com'),
+        _buildIcon(FontAwesomeIcons.phone, 'tel:+0000000000'),
+      ],
     );
   }
 }
