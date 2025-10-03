@@ -1,0 +1,40 @@
+name: Build and Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches:
+      - main # This workflow runs on pushes to the main branch
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest # Use the latest Ubuntu runner
+    steps:
+      # 1. Checkout Repo
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Setup Flutter SDK
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.x' # Use the latest stable version of Flutter 3
+          channel: 'stable'
+          cache: true # Enable caching for faster builds
+
+      # 3. Get Flutter dependencies
+      - name: Install Dependencies
+        run: flutter pub get
+
+      # 4. Build the Flutter Web App
+      - name: Build Web
+        run: flutter build web
+
+      # 5. Deploy to Cloudflare Pages
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/pages-action@v1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          projectName: 'my-flutter-app' # IMPORTANT: Use your Cloudflare project name
+          directory: build/web # The directory with the build artifacts
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
