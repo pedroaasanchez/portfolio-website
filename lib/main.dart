@@ -33,7 +33,7 @@ class MyApp extends StatelessWidget {
               fontStyle: FontStyle.italic,
             ),
             bodyMedium: GoogleFonts.poppins(),
-            displaySmall: GoogleFonts.pacifico(),
+            displaySmall: GoogleFonts.poppins(),
           ),
         ),
 
@@ -61,10 +61,8 @@ class _MyHomePageState extends State<MyHomePage> {
     switch (selectedIndex) {
       case 0:
         page = HeroHeader();
-        break;
       case 1:
         page = FavoritesPage();
-        break;
       default:
         throw UnimplementedError('no widget for $selectedIndex');
     }
@@ -146,30 +144,9 @@ class HeroHeader extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Using ClipRRect to make the image circular
-          ClipRRect(
-            borderRadius: BorderRadius.circular(100.0),
-            child: Image.asset(
-              'assets/images/pedro-portrait-bw.jpg',
-              width: 200,
-              height: 200,
-              fit: BoxFit.cover,
-            ),
-          ),
+          _buildPortraitImage(200.0),
           const SizedBox(height: 24),
-          Text(
-            'Pedro Sanchez',
-            style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Applied Computer Science Graduate & Software Developer',
-            style: Theme.of(context).textTheme.titleMedium,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          const LinkIcons(),
+          _buildInfoColumn(context, isMobile: true),
         ],
       ),
     );
@@ -183,42 +160,65 @@ class HeroHeader extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Using Expanded to make the layout flexible.
-          //const Spacer(), // Pushes content to the center
-          ClipRRect(
-             borderRadius: BorderRadius.circular(125.0),
-            child: Image.asset(
-              'assets/images/pedro-portrait-bw.jpg',
-              width: 250,
-              height: 250,
-              fit: BoxFit.cover,
-            ),
-          ),
+          _buildPortraitImage(250.0),
           const SizedBox(width: 50),
-          //Spacer(),
-          // Flexible allows the column to take up space but not overflow.
           Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Pedro Sanchez',
-                  style: Theme.of(context).textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  'Applied Computer Science Graduate & Software Developer',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 30),
-                const LinkIcons(),
-              ],
-            ),
+            child: _buildInfoColumn(context, isMobile: false),
           ),
-          //const Spacer(), // Pushes content to the center
         ],
       ),
+    );
+  }
+
+    /// Builds the circular portrait image.
+  /// Takes a [size] to control its width and height.
+  Widget _buildPortraitImage(double size) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size / 2), // Makes it a circle
+      child: Image.asset(
+        'assets/images/pedro-portrait-bw.jpg',
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+      ),
+    );
+  }
+
+  /// Builds the column containing the name, title, and social links.
+  /// The [isMobile] flag is used to adjust styling and alignment.
+  Widget _buildInfoColumn(BuildContext context, {required bool isMobile}) {
+    // Determine text alignment based on the layout
+    final crossAxisAlignment =
+        isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start;
+    final textAlign = isMobile ? TextAlign.center : TextAlign.start;
+    
+    // Determine text styles based on the layout
+    final nameStyle = isMobile
+        ? Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold)
+        : Theme.of(context).textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold);
+        
+    final titleStyle = isMobile
+        ? Theme.of(context).textTheme.titleMedium
+        : Theme.of(context).textTheme.titleLarge;
+
+    return Column(
+      crossAxisAlignment: crossAxisAlignment,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          'Pedro Sanchez',
+          style: nameStyle,
+          textAlign: textAlign,
+        ),
+        SizedBox(height: isMobile ? 12 : 20),
+        Text(
+          'Applied Computer Science Graduate & Software Developer',
+          style: titleStyle,
+          textAlign: textAlign,
+        ),
+        SizedBox(height: isMobile ? 24 : 30),
+        const LinkIcons(),
+      ],
     );
   }
 }
@@ -252,8 +252,14 @@ class LinkIcons extends StatelessWidget {
       runSpacing: 16.0, // Vertical space if they wrap
       alignment: WrapAlignment.start,
       children: [
-        _buildIcon(FontAwesomeIcons.github, 'https://github.com/pedroaasanchez'),
-        _buildIcon(FontAwesomeIcons.linkedin, 'https://www.linkedin.com/in/pedroaasanchez'),
+        _buildIcon(
+          FontAwesomeIcons.github,
+          'https://github.com/pedroaasanchez',
+        ),
+        _buildIcon(
+          FontAwesomeIcons.linkedin,
+          'https://www.linkedin.com/in/pedroaasanchez',
+        ),
         _buildIcon(FontAwesomeIcons.envelope, 'mailto:you@example.com'),
         _buildIcon(FontAwesomeIcons.phone, 'tel:+0000000000'),
       ],
