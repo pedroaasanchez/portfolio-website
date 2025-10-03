@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_website/widgets/about_me.dart';
-import 'package:flutter_website/widgets/hero_header.dart';
-import 'package:flutter_website/widgets/navigation_bar.dart';
-import 'package:flutter_website/widgets/social_media_rail.dart';
-import 'package:flutter_website/widgets/timeline.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
+import 'widgets/about_me.dart';
+import 'widgets/hero_header.dart';
+import 'widgets/mobile_drawer.dart';
+import 'widgets/navigation_bar.dart';
+import 'widgets/social_media_rail.dart';
+import 'widgets/timeline.dart';
 
 void main() {
   runApp(const MyApp());
@@ -31,7 +33,7 @@ class MyApp extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
             titleLarge: GoogleFonts.roboto(fontSize: 30),
-            bodyMedium: GoogleFonts.poppins(),
+            bodyMedium: GoogleFonts.poppins(fontSize: 20),
             displaySmall: GoogleFonts.poppins(),
           ),
         ),
@@ -55,6 +57,21 @@ class _MyHomePageState extends State<MyHomePage> {
   final GlobalKey _aboutMeKey = GlobalKey();
   final GlobalKey _experienceKey = GlobalKey();
 
+  // The single scroll controller for the entire page.
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final sectionKeys = {
@@ -63,45 +80,72 @@ class _MyHomePageState extends State<MyHomePage> {
       'Experience': _experienceKey,
     };
 
-    return Scaffold(
-      body: Row(
-        children: [
-          // Static sidebar for social media links.
-          const SocialMediaRail(),
-          // The Expanded widget takes up the remaining space for the main page content.
-          Expanded(
-            child: Container(
-              color: Theme.of(context).colorScheme.primaryContainer,
-              child: Stack(
-                children: [
-                  // 1. The main scrollable content
-                  SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        // We wrap each section in a Container and assign its key.
-                        Container(key: _heroHeaderKey, child: HeroHeader()),
-                        Container(key: _aboutMeKey, child: AboutMeSection()),
-                        SizedBox(
-                          key: _experienceKey,
-                          height: MediaQuery.of(context).size.height,
-                          child: ExperienceTimeline(),
-                          ),
-                      ],
-                    ),
-                  ),
-                  // 2. The navigation bar, positioned at the top.
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: TopNavigationBar(sectionKeys: sectionKeys),
-                  ),
-                ],
+    // LayoutBuilder is the key to creating a responsive UI.
+    return LayoutBuilder(builder: (context, constraints) {
+      // We define a breakpoint to switch between mobile and desktop layouts.
+      const double breakpoint = 850.0;
+      final bool isMobile = constraints.maxWidth < breakpoint;
+
+      // This is the main content, shared by both layouts.
+      final mainContent = SingleChildScrollView(
+        controller: _scrollController,
+        child: Column(
+          children: [
+            Container(
+                key: _heroHeaderKey, child: HeroHeader(isMobile: isMobile)),
+            Container(key: _aboutMeKey, child: const AboutMeSection()),
+            Container(
+              key: _experienceKey,
+              // **KEY CHANGE**: No more SizedBox! The timeline is now part of the main scroll.
+              child: ExperienceTimeline(
+                scrollController: _scrollController,
+                isMobile: isMobile,
               ),
             ),
+          ],
+        ),
+      );
+
+      if (isMobile) {
+        // --- MOBILE LAYOUT ---
+        return Scaffold(
+          // On mobile, we use an AppBar with a "hamburger" menu icon.
+          appBar: AppBar(
+            backgroundColor:
+                Theme.of(context).colorScheme.surface.withValues(),
+            elevation: 0,
           ),
-        ],
-      ),
-    );
+          // The Drawer is the slide-out menu.
+          drawer: MobileDrawer(sectionKeys: sectionKeys),
+          body: mainContent,
+        );
+      } else {
+        // --- DESKTOP LAYOUT ---
+        return Scaffold(
+          body: Row(
+            children: [
+              const SocialMediaRail(),
+              Expanded(
+                child: Container(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  child: Stack(
+                    children: [
+                      mainContent,
+                      // The top navigation bar is positioned on top of the content.
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: TopNavigationBar(sectionKeys: sectionKeys),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+    });
   }
 }

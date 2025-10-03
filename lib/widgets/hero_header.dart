@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'social_media_icons.dart';
 
 class HeroHeader extends StatelessWidget {
-  const HeroHeader({super.key});
+  final bool isMobile;
+  const HeroHeader({super.key, required this.isMobile});
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        const double breakpoint = 600.0;
-        if (constraints.maxWidth < breakpoint) {
+        // We still use LayoutBuilder here to adjust text sizes and padding,
+        // but the main mobile/desktop switch is now in main.dart.
+        if (isMobile) {
           return _buildMobileLayout(context);
         } else {
           return _buildDesktopLayout(context);
@@ -67,8 +70,14 @@ class HeroHeader extends StatelessWidget {
     final textAlign = isMobile ? TextAlign.center : TextAlign.start;
 
     final nameStyle = isMobile
-        ? Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold)
-        : Theme.of(context).textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold);
+        ? Theme.of(context)
+            .textTheme
+            .displaySmall
+            ?.copyWith(fontWeight: FontWeight.bold)
+        : Theme.of(context)
+            .textTheme
+            .displayLarge
+            ?.copyWith(fontWeight: FontWeight.bold);
 
     final titleStyle = isMobile
         ? Theme.of(context).textTheme.titleMedium
@@ -89,8 +98,10 @@ class HeroHeader extends StatelessWidget {
           style: titleStyle,
           textAlign: textAlign,
         ),
-        // The LinkIcons widget is no longer here.
+        SizedBox(height: isMobile ? 24 : 30),
+        if (isMobile) const SocialMediaIcons(),
       ],
     );
   }
 }
+
