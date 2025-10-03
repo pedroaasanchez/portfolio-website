@@ -29,12 +29,19 @@ jobs:
       - name: Build Web
         run: flutter build web
 
+      # DEBUG CLOUDFLARE API
+      - name: 🔍 Diagnose Cloudflare API Access
+        run: |
+          curl -X GET "https://api.cloudflare.com/client/v4/accounts/${{ secrets.CLOUDFLARE_ACCOUNT_ID }}/pages/projects" \
+               -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
+               -H "Content-Type: application/json"
+
       # 5. Deploy to Cloudflare Pages
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/pages-action@v1
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: portfolio
+          projectName: 'portfolio'
           directory: build/web # The directory with the build artifacts
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
