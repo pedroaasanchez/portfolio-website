@@ -57,8 +57,8 @@ class TopNavigationBar extends StatelessWidget {
           _buildNavLink(context, 'Home'),
           const SizedBox(width: 20),
           _buildNavLink(context, 'About Me'),
-          // Add more links here for future sections!
-          // e.g., _buildNavLink(context, 'Experience'),
+          const SizedBox(width: 20),
+          _buildNavLink(context, 'Experience'),
         ],
       ),
     );
