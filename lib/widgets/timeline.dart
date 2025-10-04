@@ -1,94 +1,31 @@
 import 'package:flutter/material.dart';
+import '../models/timeline_event.dart';
+import '../services/timeline_service.dart';
 
-// --- Data Model (No Changes) ---
-class TimelineEvent {
-  final String date;
-  final String title;
-  final String description;
-  final bool isWork;
-
-  const TimelineEvent({
-    required this.date,
-    required this.title,
-    required this.description,
-    required this.isWork,
-  });
-}
-
-// --- Main Timeline Widget (Refactored) ---
-class ExperienceTimeline extends StatelessWidget {
+// --- Main Timeline Widget (Refactored for Firestore Stream) ---
+class ExperienceTimeline extends StatefulWidget {
   final ScrollController scrollController;
   final bool isMobile;
 
-  ExperienceTimeline({
+  const ExperienceTimeline({
     super.key,
     required this.scrollController,
     required this.isMobile,
   });
 
-  final List<TimelineEvent> events = [
-    const TimelineEvent(
-      date: 'Nov 2025',
-      title: 'Computer Science Degree',
-      description:
-          'Conclusion of Bachelor\'s Degree in Applied Computer Science at the HTW Berlin',
-      isWork: false,
-    ),
-    const TimelineEvent(
-      date: 'Since Aug 2024',
-      title: 'IT Administrator',
-      description: 'Equal Rights Beyond Borders e.V., Berlin',
-      isWork: true,
-    ),
-    const TimelineEvent(
-      date: 'Since Mar 2024',
-      title: 'Software Developer',
-      description: 'Code ThatValue GmbH, Berlin',
-      isWork: true,
-    ),
-    const TimelineEvent(
-      date: 'Jan 2024 - May 2024',
-      title: 'Exchange Semester',
-      description: 'Kwantlen Polytechnic University, Vancouver',
-      isWork: false,
-    ),
-    const TimelineEvent(
-      date: '2023',
-      title: 'Duolingo English Test',
-      description: 'Achieved Level C1',
-      isWork: false,
-    ),
-    const TimelineEvent(
-      date: 'Mar 2021 - Aug 2022',
-      title: 'Courier',
-      description: 'Takeaway Express GmbH, Berlin',
-      isWork: true,
-    ),
-    const TimelineEvent(
-      date: 'Since Oct 2021',
-      title: 'Applied Computer Science',
-      description: 'HTW-Berlin',
-      isWork: false,
-    ),
-    const TimelineEvent(
-      date: '2019',
-      title: 'TELC German Test',
-      description: 'Achieved Level C1',
-      isWork: false,
-    ),
-    const TimelineEvent(
-      date: 'Apr 2018 - Oct 2019',
-      title: 'Cook',
-      description: 'Café Kremanski, Berlin',
-      isWork: true,
-    ),
-    const TimelineEvent(
-      date: '2016',
-      title: 'Philosophy Studies',
-      description: 'University of Campinas, Brazil',
-      isWork: false,
-    ),
-  ];
+  @override
+  State<ExperienceTimeline> createState() => _ExperienceTimelineState();
+}
+
+class _ExperienceTimelineState extends State<ExperienceTimeline> {
+  final TimelineService _timelineService = TimelineService();
+  late Stream<List<TimelineEvent>> _eventsStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _eventsStream = _timelineService.getEvents();
+  }
 
   String _getYear(String date) {
     final parts = date.split(' ');
@@ -110,28 +47,47 @@ class ExperienceTimeline extends StatelessWidget {
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 32),
-          // **KEY CHANGE**: We now use a Column instead of a ListView to prevent
-          // nested scrolling issues.
-          ...events.asMap().entries.map((entry) {
-            int index = entry.key;
-            TimelineEvent event = entry.value;
-            final currentYear = _getYear(event.date);
-            final bool showYear =
-                index == 0 || currentYear != _getYear(events[index - 1].date);
+          // **KEY CHANGE**: Use StreamBuilder to listen for real-time data.
+          StreamBuilder<List<TimelineEvent>>(
+            stream: _eventsStream,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                return Center(child: Text('Error: ${snapshot.error}'));
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return const Center(child: Text('No experiences found.'));
+              }
 
-            return TimelineItem(
-              event: event,
-              scrollController: scrollController,
-              showYear: showYear,
-              year: currentYear,
-              isMobile: isMobile,
-            );
-          }),
+              final events = snapshot.data!;
+              // Sort events by date before displaying
+              events.sort((a, b) => b.date.compareTo(a.date));
+
+              return Column(
+                children: events.asMap().entries.map((entry) {
+                  int index = entry.key;
+                  TimelineEvent event = entry.value;
+                  final currentYear = _getYear(event.date);
+                  final bool showYear = index == 0 ||
+                      currentYear != _getYear(events[index - 1].date);
+
+                  return TimelineItem(
+                    event: event,
+                    scrollController: widget.scrollController,
+                    showYear: showYear,
+                    year: currentYear,
+                    isMobile: widget.isMobile,
+                  );
+                }).toList(),
+              );
+            },
+          ),
         ],
       ),
     );
   }
 }
+
 
 // --- Timeline Item Row Widget (Now Responsive) ---
 class TimelineItem extends StatelessWidget {
@@ -172,19 +128,18 @@ class TimelineItem extends StatelessWidget {
                 ? AnimatedTimelineCard(
                     event: event,
                     scrollController: scrollController,
-                    isMobile: isMobile)
+                    isMobile: isMobile,
+                  )
                 : const SizedBox(),
           ),
-          SizedBox(
-            width: 80,
-            child: _buildYearMarker(context),
-          ),
+          SizedBox(width: 80, child: _buildYearMarker(context)),
           Expanded(
             child: !isLeft
                 ? AnimatedTimelineCard(
                     event: event,
                     scrollController: scrollController,
-                    isMobile: isMobile)
+                    isMobile: isMobile,
+                  )
                 : const SizedBox(),
           ),
         ],
@@ -198,10 +153,7 @@ class TimelineItem extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            width: 80,
-            child: _buildYearMarker(context),
-          ),
+          SizedBox(width: 80, child: _buildYearMarker(context)),
           Expanded(
             child: AnimatedTimelineCard(
               event: event,
@@ -227,17 +179,16 @@ class TimelineItem extends StatelessWidget {
             ),
             child: Text(
               year,
-              style:
-                  const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           )
         else
-          Container(height: 28),
+          Container(),
         const Expanded(
-          child: VerticalDivider(
-            thickness: 2,
-            color: Colors.grey,
-          ),
+          child: VerticalDivider(thickness: 2, color: Colors.grey),
         ),
       ],
     );
@@ -275,15 +226,19 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0)
-        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
 
     // The slide animation now depends on the layout.
     final beginOffset = widget.isMobile
         ? const Offset(0.2, 0.0)
         : Offset(widget.event.isWork ? -0.2 : 0.2, 0.0);
-    _slideAnimation = Tween<Offset>(begin: beginOffset, end: Offset.zero)
-        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _slideAnimation = Tween<Offset>(
+      begin: beginOffset,
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
     widget.scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onScroll());
@@ -337,7 +292,9 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
                 Text(
                   widget.event.title,
                   style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 16),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
                 const SizedBox(height: 4.0),
                 Text(widget.event.description),
@@ -349,4 +306,3 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
     );
   }
 }
-
