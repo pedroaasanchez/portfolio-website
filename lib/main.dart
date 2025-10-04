@@ -83,7 +83,7 @@ class _MyHomePageState extends State<MyHomePage> {
     // LayoutBuilder is the key to creating a responsive UI.
     return LayoutBuilder(builder: (context, constraints) {
       // We define a breakpoint to switch between mobile and desktop layouts.
-      const double breakpoint = 850.0;
+      const double breakpoint = 785.0;
       final bool isMobile = constraints.maxWidth < breakpoint;
 
       // This is the main content, shared by both layouts.
