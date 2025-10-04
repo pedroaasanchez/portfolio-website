@@ -1,6 +1,10 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
+import 'firebase_options.dart'; 
+
 
 import 'widgets/about_me.dart';
 import 'widgets/hero_header.dart';
@@ -9,7 +13,20 @@ import 'widgets/navigation_bar.dart';
 import 'widgets/social_media_rail.dart';
 import 'widgets/timeline.dart';
 
-void main() {
+const firebaseOptions = FirebaseOptions(
+  apiKey: "AIzaSyDJBZt6rgOdOh_kOTFs3teOBvZgpYTZtm0",
+  authDomain: "portfolio-website-f94d3.firebaseapp.com",
+  projectId: "portfolio-website-f94d3",
+  storageBucket: "portfolio-website-f94d3.firebasestorage.app",
+  messagingSenderId: "99606847253",
+  appId: "1:99606847253:web:cf40745b65006b428a931c",
+);
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const MyApp());
 }
 
