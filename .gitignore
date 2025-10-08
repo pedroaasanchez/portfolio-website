@@ -12,6 +12,9 @@
 .swiftpm/
 migrate_working_dir/
 
+#Firebase service account data
+/firestone_timeline_updater/
+
 # IntelliJ related
 *.iml
 *.ipr
