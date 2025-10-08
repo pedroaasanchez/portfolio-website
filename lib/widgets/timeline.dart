@@ -206,19 +206,21 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
       opacity: _fadeAnimation,
       child: SlideTransition(
         position: _slideAnimation,
-        child: GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => EventDetailPage(event: widget.event),
-              ),
-            );
-          },
-          child: Card(
-            key: _cardKey,
-            margin: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8.0),
-            elevation: 4.0,
+        child: Card(
+          key: _cardKey,
+          margin: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8.0),
+          elevation: 4.0,
+          clipBehavior:
+              Clip.antiAlias, // Clips the ink splash to the card's shape
+          child: InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => EventDetailPage(event: widget.event),
+                ),
+              );
+            },
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
