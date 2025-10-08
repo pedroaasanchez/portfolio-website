@@ -34,7 +34,11 @@ jobs:
       - name: Build Web
         run: flutter build web
 
-      # 5. Deploy to Cloudflare Pages
+      # 5. Copy funtions to the build directory
+      - name: Copy Functions to output directory
+        run: cp -r functions build/web/
+
+      # 6. Deploy to Cloudflare Pages
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/pages-action@v1
         with:
