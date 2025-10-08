@@ -113,7 +113,6 @@ class _MyHomePageState extends State<MyHomePage> {
             Container(key: _aboutMeKey, child: const AboutMeSection()),
             Container(
               key: _experienceKey,
-              // **KEY CHANGE**: No more SizedBox! The timeline is now part of the main scroll.
               child: ExperienceTimeline(
                 scrollController: _scrollController,
                 isMobile: isMobile,
