@@ -30,7 +30,7 @@ class EventDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  event.date,
+                  event.displayDate,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const Divider(height: 40),

@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_website/widgets/event_detail_page.dart';
 import '../models/timeline_event.dart';
 import '../services/timeline_service.dart';
+import 'package:intl/intl.dart';
 
-// --- Main Timeline Widget (Refactored for Firestore Stream) ---
-class ExperienceTimeline extends StatefulWidget {
+class ExperienceTimeline extends StatelessWidget {
   final ScrollController scrollController;
+  // It now accepts the isMobile flag from its parent.
   final bool isMobile;
 
   const ExperienceTimeline({
@@ -15,26 +16,9 @@ class ExperienceTimeline extends StatefulWidget {
   });
 
   @override
-  State<ExperienceTimeline> createState() => _ExperienceTimelineState();
-}
-
-class _ExperienceTimelineState extends State<ExperienceTimeline> {
-  final TimelineService _timelineService = TimelineService();
-  late Stream<List<TimelineEvent>> _eventsStream;
-
-  @override
-  void initState() {
-    super.initState();
-    _eventsStream = _timelineService.getEvents();
-  }
-
-  String _getYear(String date) {
-    final parts = date.split(' ');
-    return parts.last;
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final timelineService = TimelineService();
+
     return Container(
       color: Theme.of(context).colorScheme.surface,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 48.0),
@@ -42,42 +26,46 @@ class _ExperienceTimelineState extends State<ExperienceTimeline> {
         children: [
           Text(
             'My Journey',
-            style: Theme.of(context)
-                .textTheme
-                .displaySmall
-                ?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(
+              context,
+            ).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 32),
-          StreamBuilder<List<TimelineEvent>>(
-            stream: _eventsStream,
+          StreamBuilder<List<TimelineEvent?>>(
+            stream: timelineService.getEvents(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
-              } else if (snapshot.hasError) {
-                return Center(child: Text('Error: ${snapshot.error}'));
-              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              }
+              if (!snapshot.hasData || snapshot.data!.isEmpty) {
                 return const Center(child: Text('No experiences found.'));
               }
 
               final events = snapshot.data!;
-              events.sort((a, b) => b.date.compareTo(a.date));
+              String lastYear = "";
 
               return Column(
-                children: events.asMap().entries.map((entry) {
-                  int index = entry.key;
-                  TimelineEvent event = entry.value;
-                  final currentYear = _getYear(event.date);
-                  final bool showYear =
-                      index == 0 || currentYear != _getYear(events[index - 1].date);
+                children: List.generate(events.length, (index) {
+                  final event = events[index];
+                  if (event == null) {
+                    return _ErrorTimelineCard(isMobile: isMobile);
+                  }
+
+                  final currentYear = DateFormat(
+                    'yyyy',
+                  ).format(event.startDate.toDate());
+                  final bool showYear = currentYear != lastYear;
+                  lastYear = currentYear;
 
                   return TimelineItem(
                     event: event,
-                    scrollController: widget.scrollController,
+                    // The isMobile flag is passed down from the parent.
+                    isMobile: isMobile,
                     showYear: showYear,
                     year: currentYear,
-                    isMobile: widget.isMobile,
+                    scrollController: scrollController,
                   );
-                }).toList(),
+                }),
               );
             },
           ),
@@ -87,110 +75,78 @@ class _ExperienceTimelineState extends State<ExperienceTimeline> {
   }
 }
 
-// --- Timeline Item Row Widget ---
 class TimelineItem extends StatelessWidget {
+  final TimelineEvent event;
+  final bool isMobile;
+  final bool showYear;
+  final String year;
+  final ScrollController scrollController;
+
   const TimelineItem({
     super.key,
     required this.event,
-    required this.scrollController,
+    required this.isMobile,
     required this.showYear,
     required this.year,
-    required this.isMobile,
+    required this.scrollController,
   });
-
-  final TimelineEvent event;
-  final ScrollController scrollController;
-  final bool showYear;
-  final String year;
-  final bool isMobile;
 
   @override
   Widget build(BuildContext context) {
-    if (isMobile) {
-      return _buildMobileLayout(context);
-    } else {
-      return _buildDesktopLayout(context);
-    }
-  }
-
-  Widget _buildMobileLayout(BuildContext context) {
-    return Column(
-      children: [
-        if (showYear) _buildYearMarker(context),
-        AnimatedTimelineCard(
-          event: event,
-          scrollController: scrollController,
-          isMobile: isMobile,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDesktopLayout(BuildContext context) {
     final bool isLeft = event.isWork;
+
+    // Use AnimatedTimelineCard, passing the event and controller.
+    final card = AnimatedTimelineCard(
+      event: event,
+      scrollController: scrollController,
+    );
+
+    if (isMobile) {
+      // Mobile layout: A simple centered column.
+      return Column(
+        children: [
+          if (showYear) _YearMarker(year: year),
+          card,
+        ],
+      );
+    }
+
+    // Desktop layout: The left/right split.
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: isLeft
-                ? AnimatedTimelineCard(
-                    event: event,
-                    scrollController: scrollController,
-                    isMobile: isMobile)
-                : const SizedBox(),
-          ),
+          // Left side card (Work Experience)
+          Expanded(child: isLeft ? card : const SizedBox()),
+          // Center line and year marker
           SizedBox(
             width: 80,
             child: Column(
               children: [
-                if (showYear) _buildYearMarker(context),
+                if (showYear) _YearMarker(year: year),
                 const Expanded(
                   child: VerticalDivider(thickness: 2, color: Colors.grey),
                 ),
               ],
             ),
           ),
-          Expanded(
-            child: !isLeft
-                ? AnimatedTimelineCard(
-                    event: event,
-                    scrollController: scrollController,
-                    isMobile: isMobile)
-                : const SizedBox(),
-          ),
+          // Right side card (Academic)
+          Expanded(child: !isLeft ? card : const SizedBox()),
         ],
-      ),
-    );
-  }
-
-  Widget _buildYearMarker(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        year,
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
       ),
     );
   }
 }
 
-// --- Animated Card Widget ---
+// --- Re-implemented Animated Card Widget ---
 class AnimatedTimelineCard extends StatefulWidget {
   final TimelineEvent event;
   final ScrollController scrollController;
-  final bool isMobile;
 
   const AnimatedTimelineCard({
     super.key,
     required this.event,
     required this.scrollController,
-    required this.isMobile,
   });
 
   @override
@@ -211,15 +167,14 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0)
-        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
-
-    final slideBeginOffset = widget.isMobile
-        ? const Offset(0.0, 0.2)
-        : Offset(widget.event.isWork ? -0.2 : 0.2, 0.0);
-
-    _slideAnimation = Tween<Offset>(begin: slideBeginOffset, end: Offset.zero)
-        .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
+    _slideAnimation = Tween<Offset>(
+      begin: Offset(widget.event.isWork ? -0.2 : 0.2, 0.1),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
     widget.scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onScroll());
@@ -233,10 +188,7 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
       final position = renderBox.localToGlobal(Offset.zero);
       final screenHeight = MediaQuery.of(context).size.height;
       if (position.dy < screenHeight * 0.8) {
-        if (_controller.status != AnimationStatus.forward &&
-            _controller.status != AnimationStatus.completed) {
-          _controller.forward();
-        }
+        _controller.forward();
       }
     }
   }
@@ -254,8 +206,7 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
       opacity: _fadeAnimation,
       child: SlideTransition(
         position: _slideAnimation,
-        // *** KEY CHANGE: Wrapped the Card with InkWell to make it tappable ***
-        child: InkWell(
+        child: GestureDetector(
           onTap: () {
             Navigator.push(
               context,
@@ -273,11 +224,17 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(widget.event.date, style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    widget.event.displayDate,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                   const SizedBox(height: 8.0),
                   Text(
                     widget.event.title,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                   const SizedBox(height: 4.0),
                   Text(widget.event.description),
@@ -291,3 +248,77 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
   }
 }
 
+// A small helper widget for the year marker.
+class _YearMarker extends StatelessWidget {
+  const _YearMarker({required this.year});
+  final String year;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primary,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        year,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+// The error card from your file, unchanged.
+class _ErrorTimelineCard extends StatelessWidget {
+  final bool isMobile;
+  const _ErrorTimelineCard({required this.isMobile});
+
+  @override
+  Widget build(BuildContext context) {
+    // ... same implementation as your provided file
+    final cardContent = Card(
+      margin: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8.0),
+      color: Theme.of(context).colorScheme.errorContainer,
+      elevation: 4.0,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            Icon(
+              Icons.warning_amber_rounded,
+              color: Theme.of(context).colorScheme.onErrorContainer,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                'There was an error loading this experience.',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onErrorContainer,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (isMobile) {
+      return cardContent;
+    }
+
+    return IntrinsicHeight(
+      child: Row(
+        children: [
+          const Spacer(),
+          SizedBox(width: 80, child: Container()),
+          Expanded(child: cardContent),
+        ],
+      ),
+    );
+  }
+}
