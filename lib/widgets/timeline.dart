@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 
 class ExperienceTimeline extends StatelessWidget {
   final ScrollController scrollController;
-  // It now accepts the isMobile flag from its parent.
   final bool isMobile;
 
   const ExperienceTimeline({
@@ -99,11 +98,13 @@ class TimelineItem extends StatelessWidget {
     final card = AnimatedTimelineCard(
       event: event,
       scrollController: scrollController,
+      isMobile: isMobile,
     );
 
     if (isMobile) {
-      // Mobile layout: A simple centered column.
+      // Mobile layout: A simple leftside-aligned column.
       return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (showYear) _YearMarker(year: year),
           card,
@@ -142,11 +143,13 @@ class TimelineItem extends StatelessWidget {
 class AnimatedTimelineCard extends StatefulWidget {
   final TimelineEvent event;
   final ScrollController scrollController;
+  final bool isMobile;
 
   const AnimatedTimelineCard({
     super.key,
     required this.event,
     required this.scrollController,
+    required this.isMobile,
   });
 
   @override
@@ -171,8 +174,12 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
       begin: 0.0,
       end: 1.0,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
+    final slideBeginOffset = widget.isMobile
+        ? const Offset(0.0, 0.2)
+        : Offset(widget.event.isWork ? -0.2 : 0.2, 0.0);
+
     _slideAnimation = Tween<Offset>(
-      begin: Offset(widget.event.isWork ? -0.2 : 0.2, 0.1),
+      begin: slideBeginOffset,
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
@@ -224,7 +231,7 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
                     widget.event.displayDate,
