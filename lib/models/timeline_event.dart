@@ -78,8 +78,8 @@ class TimelineEvent {
 
 
   factory TimelineEvent.fromJson(Map<String, dynamic> json) {
-    List<String> _safeStringListCast(dynamic list) => (list is List) ? list.whereType<String>().toList() : [];
-    List<Certificate> _safeCertificateListCast(dynamic list) => (list is List) ? list.whereType<Map<String, dynamic>>().map((certJson) => Certificate.fromJson(certJson)).toList() : [];
+    List<String> safeStringListCast(dynamic list) => (list is List) ? list.whereType<String>().toList() : [];
+    List<Certificate> safeCertificateListCast(dynamic list) => (list is List) ? list.whereType<Map<String, dynamic>>().map((certJson) => Certificate.fromJson(certJson)).toList() : [];
 
     return TimelineEvent(
       id: json['id'] as String? ?? '',
@@ -89,9 +89,9 @@ class TimelineEvent {
       description: json['description'] as String? ?? 'Invalid Description',
       longDescription: json['longDescription'] as String? ?? '',
       isWork: json['isWork'] as bool? ?? false,
-      skills: _safeStringListCast(json['skills']),
-      certificates: _safeCertificateListCast(json['certificates']),
-      websites: _safeStringListCast(json['websites']),
+      skills: safeStringListCast(json['skills']),
+      certificates: safeCertificateListCast(json['certificates']),
+      websites: safeStringListCast(json['websites']),
     );
   }
 }
