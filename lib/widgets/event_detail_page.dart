@@ -63,7 +63,8 @@ class EventDetailPage extends StatelessWidget {
                         leading: const Icon(Icons.school),
                         title: Text('${cert.name} (Grade: ${cert.grade})'),
                         subtitle: Text(cert.url),
-                        onTap: () => _launchURL(cert.url),
+                        onTap: () => {
+                          if (cert.url.isNotEmpty) {_launchURL(cert.url)}},
                       )),
                   const SizedBox(height: 32),
                 ],
