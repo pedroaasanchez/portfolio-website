@@ -59,7 +59,11 @@ class TimelineEvent {
             return DateFormat('yyyy').format(startDateTime);
           }
       }
-      return 'Since ${DateFormat('MMM yyyy').format(startDateTime)}';
+      if (isWork) {
+        return 'Since ${DateFormat('MMM yyyy').format(startDateTime)}';
+      } else {
+        return DateFormat('MMM yyyy').format(startDateTime);
+      }
     }
 
     // Event within a single year
