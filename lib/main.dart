@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_website/widgets/portfolio.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -73,6 +74,7 @@ class _MyHomePageState extends State<MyHomePage> {
   final GlobalKey _heroHeaderKey = GlobalKey();
   final GlobalKey _aboutMeKey = GlobalKey();
   final GlobalKey _experienceKey = GlobalKey();
+  final GlobalKey _portfolioKey = GlobalKey(); 
 
   // The single scroll controller for the entire page.
   late final ScrollController _scrollController;
@@ -95,6 +97,7 @@ class _MyHomePageState extends State<MyHomePage> {
       'Home': _heroHeaderKey,
       'About Me': _aboutMeKey,
       'Experience': _experienceKey,
+      'Portfolio': _portfolioKey,
     };
 
     // LayoutBuilder is the key to creating a responsive UI.
@@ -117,6 +120,10 @@ class _MyHomePageState extends State<MyHomePage> {
                 scrollController: _scrollController,
                 isMobile: isMobile,
               ),
+            ),
+            Container(
+              key: _portfolioKey,
+              child: const PortfolioSection(),
             ),
           ],
         ),

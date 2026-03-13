@@ -36,6 +36,7 @@ class MobileDrawer extends StatelessWidget {
           _buildNavLink(context, 'Home', Icons.home),
           _buildNavLink(context, 'About Me', Icons.person),
           _buildNavLink(context, 'Experience', Icons.work_history),
+          _buildNavLink(context, 'Portfolio', Icons.folder),
         ],
       ),
     );

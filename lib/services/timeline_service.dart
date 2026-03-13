@@ -6,7 +6,6 @@ class TimelineService {
       FirebaseFirestore.instance.collection('timelineEvents');
 
   Stream<List<TimelineEvent?>> getEvents() {
-    // --- KEY CHANGE: Order by the new 'startDate' field ---
     return _eventsCollection
         .orderBy('startDate', descending: true)
         .snapshots()
