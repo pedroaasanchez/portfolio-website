@@ -50,7 +50,7 @@ class EventDetailPage extends StatelessWidget {
                     spacing: 8.0,
                     runSpacing: 8.0,
                     children: event.skills
-                        .map((skill) => Chip(label: Text(skill)))
+                        .map((skill) => _SharpTag(skill))
                         .toList(),
                   ),
                   const SizedBox(height: 32),
@@ -101,5 +101,27 @@ class EventDetailPage extends StatelessWidget {
     if (!await launchUrl(uri)) {
       debugPrint('Could not launch $url');
     }
+  }
+}
+
+class _SharpTag extends StatelessWidget {
+  final String label;
+  const _SharpTag(this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurface.withValues(alpha: 0.7),
+            ),
+      ),
+    );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_website/widgets/event_detail_page.dart';
 import '../models/timeline_event.dart';
 import '../services/timeline_service.dart';
@@ -17,19 +18,15 @@ class ExperienceTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final timelineService = TimelineService();
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
-      color: Theme.of(context).colorScheme.surface,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 48.0),
+      color: colorScheme.surface,
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 80.0),
       child: Column(
         children: [
-          Text(
-            'My Journey',
-            style: Theme.of(
-              context,
-            ).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 32),
+          _SectionHeading(title: 'My Journey'),
+          const SizedBox(height: 48),
           StreamBuilder<List<TimelineEvent?>>(
             stream: timelineService.getEvents(),
             builder: (context, snapshot) {
@@ -41,7 +38,7 @@ class ExperienceTimeline extends StatelessWidget {
               }
 
               final events = snapshot.data!;
-              String lastYear = "";
+              String lastYear = '';
 
               return Column(
                 children: List.generate(events.length, (index) {
@@ -50,15 +47,13 @@ class ExperienceTimeline extends StatelessWidget {
                     return _ErrorTimelineCard(isMobile: isMobile);
                   }
 
-                  final currentYear = DateFormat(
-                    'yyyy',
-                  ).format(event.startDate.toDate());
+                  final currentYear =
+                      DateFormat('yyyy').format(event.startDate.toDate());
                   final bool showYear = currentYear != lastYear;
                   lastYear = currentYear;
 
                   return TimelineItem(
                     event: event,
-                    // The isMobile flag is passed down from the parent.
                     isMobile: isMobile,
                     showYear: showYear,
                     year: currentYear,
@@ -94,7 +89,6 @@ class TimelineItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isLeft = event.isWork;
 
-    // Use AnimatedTimelineCard, passing the event and controller.
     final card = AnimatedTimelineCard(
       event: event,
       scrollController: scrollController,
@@ -102,9 +96,8 @@ class TimelineItem extends StatelessWidget {
     );
 
     if (isMobile) {
-      // Mobile layout: A simple leftside-aligned column.
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (showYear) _YearMarker(year: year),
           card,
@@ -112,26 +105,29 @@ class TimelineItem extends StatelessWidget {
       );
     }
 
-    // Desktop layout: The left/right split.
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Left side card (Work Experience)
           Expanded(child: isLeft ? card : const SizedBox()),
-          // Center line and year marker
           SizedBox(
             width: 80,
             child: Column(
               children: [
                 if (showYear) _YearMarker(year: year),
-                const Expanded(
-                  child: VerticalDivider(thickness: 2, color: Colors.grey),
+                Expanded(
+                  child: Center(
+                    child: Container(
+                      width: 1,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .outlineVariant,
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          // Right side card (Academic)
           Expanded(child: !isLeft ? card : const SizedBox()),
         ],
       ),
@@ -139,7 +135,6 @@ class TimelineItem extends StatelessWidget {
   }
 }
 
-// --- Re-implemented Animated Card Widget ---
 class AnimatedTimelineCard extends StatefulWidget {
   final TimelineEvent event;
   final ScrollController scrollController;
@@ -161,6 +156,7 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
+  late Ticker _visibilityTicker;
   final GlobalKey _cardKey = GlobalKey();
 
   @override
@@ -170,84 +166,102 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
+    );
     final slideBeginOffset = widget.isMobile
-        ? const Offset(0.0, 0.2)
-        : Offset(widget.event.isWork ? -0.2 : 0.2, 0.0);
-
+        ? const Offset(0.0, 0.15)
+        : Offset(widget.event.isWork ? -0.15 : 0.15, 0.0);
     _slideAnimation = Tween<Offset>(
       begin: slideBeginOffset,
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
-    widget.scrollController.addListener(_onScroll);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onScroll());
+    // Check visibility every frame so the animation responds immediately
+    // during scroll, not just when scroll events fire (fixes Flutter Web timing).
+    _visibilityTicker = createTicker((_) => _checkVisibility());
+    _visibilityTicker.start();
   }
 
-  void _onScroll() {
-    if (!mounted || _controller.isCompleted) return;
-    final RenderBox? renderBox =
+  void _checkVisibility() {
+    if (!mounted) return;
+    final renderBox =
         _cardKey.currentContext?.findRenderObject() as RenderBox?;
-    if (renderBox != null) {
-      final position = renderBox.localToGlobal(Offset.zero);
-      final screenHeight = MediaQuery.of(context).size.height;
-      if (position.dy < screenHeight * 0.8) {
-        _controller.forward();
-      }
+    if (renderBox == null) return;
+    final position = renderBox.localToGlobal(Offset.zero);
+    final screenHeight = MediaQuery.of(context).size.height;
+    if (position.dy < screenHeight * 0.85) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
     }
   }
 
   @override
   void dispose() {
-    widget.scrollController.removeListener(_onScroll);
+    _visibilityTicker.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return FadeTransition(
       opacity: _fadeAnimation,
       child: SlideTransition(
         position: _slideAnimation,
-        child: Card(
+        child: Padding(
           key: _cardKey,
-          margin: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8.0),
-          elevation: 4.0,
-          clipBehavior:
-              Clip.antiAlias, // Clips the ink splash to the card's shape
-          child: InkWell(
-            onTap: () {
-              Navigator.push(
+          padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
+          child: Material(
+            color: colorScheme.surfaceContainerLow,
+            child: InkWell(
+              onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => EventDetailPage(event: widget.event),
+                  builder: (_) => EventDetailPage(event: widget.event),
                 ),
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    widget.event.displayDate,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 8.0),
-                  Text(
-                    widget.event.title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border(
+                    left: BorderSide(
+                      color: colorScheme.primary,
+                      width: 3,
                     ),
                   ),
-                  const SizedBox(height: 4.0),
-                  Text(widget.event.description),
-                ],
+                ),
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.event.displayDate,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.3,
+                          ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.event.title,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.event.description,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurface.withValues(alpha: 0.7),
+                            height: 1.5,
+                          ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -257,68 +271,58 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
   }
 }
 
-// A small helper widget for the year marker.
 class _YearMarker extends StatelessWidget {
   const _YearMarker({required this.year});
   final String year;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        year,
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Center(
+        child: Text(
+          year,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.primary,
+                letterSpacing: 1.5,
+              ),
         ),
       ),
     );
   }
 }
 
-// The error card from your file, unchanged.
 class _ErrorTimelineCard extends StatelessWidget {
   final bool isMobile;
   const _ErrorTimelineCard({required this.isMobile});
 
   @override
   Widget build(BuildContext context) {
-    // ... same implementation as your provided file
-    final cardContent = Card(
-      margin: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 8.0),
-      color: Theme.of(context).colorScheme.errorContainer,
-      elevation: 4.0,
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Row(
-          children: [
-            Icon(
-              Icons.warning_amber_rounded,
-              color: Theme.of(context).colorScheme.onErrorContainer,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                'There was an error loading this experience.',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onErrorContainer,
-                  fontWeight: FontWeight.bold,
-                ),
+    final colorScheme = Theme.of(context).colorScheme;
+    final cardContent = Container(
+      margin: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
+      color: colorScheme.errorContainer,
+      padding: const EdgeInsets.all(16.0),
+      child: Row(
+        children: [
+          Icon(Icons.warning_amber_rounded,
+              color: colorScheme.onErrorContainer),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              'There was an error loading this experience.',
+              style: TextStyle(
+                color: colorScheme.onErrorContainer,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
 
-    if (isMobile) {
-      return cardContent;
-    }
+    if (isMobile) return cardContent;
 
     return IntrinsicHeight(
       child: Row(
@@ -328,6 +332,34 @@ class _ErrorTimelineCard extends StatelessWidget {
           Expanded(child: cardContent),
         ],
       ),
+    );
+  }
+}
+
+// Shared section heading used by the timeline section.
+class _SectionHeading extends StatelessWidget {
+  final String title;
+  const _SectionHeading({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context)
+              .textTheme
+              .displaySmall
+              ?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          width: 48,
+          height: 3,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ],
     );
   }
 }

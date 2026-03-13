@@ -7,28 +7,18 @@ class HeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // We still use LayoutBuilder here to adjust text sizes and padding,
-        // but the main mobile/desktop switch is now in main.dart.
-        if (isMobile) {
-          return _buildMobileLayout(context);
-        } else {
-          return _buildDesktopLayout(context);
-        }
-      },
-    );
+    return isMobile ? _buildMobileLayout(context) : _buildDesktopLayout(context);
   }
 
   Widget _buildMobileLayout(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 64),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _buildPortraitImage(200.0),
-          const SizedBox(height: 24),
+          _buildPortraitImage(context, 180.0),
+          const SizedBox(height: 32),
           _buildInfoColumn(context, isMobile: true),
         ],
       ),
@@ -37,71 +27,90 @@ class HeroHeader extends StatelessWidget {
 
   Widget _buildDesktopLayout(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 50),
+      padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 100),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _buildPortraitImage(250.0),
-          const SizedBox(width: 50),
-          Flexible(
-            child: _buildInfoColumn(context, isMobile: false),
+          _buildPortraitImage(context, 260.0),
+          const SizedBox(width: 72),
+          Flexible(child: _buildInfoColumn(context, isMobile: false)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPortraitImage(BuildContext context, double size) {
+    final primary = Theme.of(context).colorScheme.primary;
+    // Offset amber border frame — sharp, modern alternative to a circle crop.
+    return SizedBox(
+      width: size + 12,
+      height: size + 12,
+      child: Stack(
+        children: [
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: Container(
+              width: size,
+              height: size,
+              color: primary.withValues(alpha: 0.25),
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Image.asset(
+                'assets/images/pedro-portrait-bw.jpg',
+                fit: BoxFit.cover,
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPortraitImage(double size) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size / 2),
-      child: Image.asset(
-        'assets/images/pedro-portrait-bw.jpg',
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-      ),
-    );
-  }
-
   Widget _buildInfoColumn(BuildContext context, {required bool isMobile}) {
-    final crossAxisAlignment =
+    final colorScheme = Theme.of(context).colorScheme;
+    final crossAxis =
         isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start;
     final textAlign = isMobile ? TextAlign.center : TextAlign.start;
 
-    final nameStyle = isMobile
-        ? Theme.of(context)
-            .textTheme
-            .displaySmall
-            ?.copyWith(fontWeight: FontWeight.bold)
-        : Theme.of(context)
-            .textTheme
-            .displayLarge
-            ?.copyWith(fontWeight: FontWeight.bold);
-
-    final titleStyle = isMobile
-        ? Theme.of(context).textTheme.titleMedium
-        : Theme.of(context).textTheme.titleLarge;
-
     return Column(
-      crossAxisAlignment: crossAxisAlignment,
+      crossAxisAlignment: crossAxis,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           'Pedro Sanchez',
-          style: nameStyle,
+          style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                letterSpacing: -0.5,
+              ),
           textAlign: textAlign,
         ),
-        SizedBox(height: isMobile ? 12 : 20),
+        const SizedBox(height: 12),
+        Container(
+          width: 48,
+          height: 3,
+          color: colorScheme.primary,
+        ),
+        const SizedBox(height: 16),
         Text(
           'Computer Science Graduate & Software Developer',
-          style: titleStyle,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: colorScheme.onSurface.withValues(alpha: 0.65),
+                fontWeight: FontWeight.w400,
+                height: 1.4,
+              ),
           textAlign: textAlign,
         ),
-        SizedBox(height: isMobile ? 24 : 30),
+        SizedBox(height: isMobile ? 32 : 0),
         if (isMobile) const SocialMediaIcons(),
       ],
     );
   }
 }
-
