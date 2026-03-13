@@ -53,14 +53,17 @@ class TopNavigationBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end, // Aligns links to the right
-        children: [
-          _buildNavLink(context, 'Home'),
-          const SizedBox(width: 20),
-          _buildNavLink(context, 'About Me'),
-          const SizedBox(width: 20),
-          _buildNavLink(context, 'Experience'),
-        ],
+        children: _loadNavLinks(context),
       ),
     );
+  }
+
+  List<Widget> _loadNavLinks(BuildContext context) {
+    final List<Widget> links = [];
+    for (var entry in sectionKeys.entries) {
+      links.add(_buildNavLink(context, entry.key));
+      links.add(const SizedBox(width: 20));
+    }
+    return links;
   }
 }

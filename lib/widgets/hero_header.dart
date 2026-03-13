@@ -94,7 +94,7 @@ class HeroHeader extends StatelessWidget {
         ),
         SizedBox(height: isMobile ? 12 : 20),
         Text(
-          'Applied Computer Science Graduate & Software Developer',
+          'Computer Science Graduate & Software Developer',
           style: titleStyle,
           textAlign: textAlign,
         ),
