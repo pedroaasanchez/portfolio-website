@@ -72,7 +72,7 @@ class ProjectDetailPage extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: item.technologies
-                        .map((t) => Chip(label: Text(t)))
+                        .map((t) => _SharpTag(t))
                         .toList(),
                   ),
                   const SizedBox(height: 32),
@@ -120,5 +120,27 @@ class ProjectDetailPage extends StatelessWidget {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
+  }
+}
+
+class _SharpTag extends StatelessWidget {
+  final String label;
+  const _SharpTag(this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurface.withValues(alpha: 0.7),
+            ),
+      ),
+    );
   }
 }

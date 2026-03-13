@@ -14,14 +14,6 @@ import 'widgets/navigation_bar.dart';
 import 'widgets/social_media_rail.dart';
 import 'widgets/timeline.dart';
 
-const firebaseOptions = FirebaseOptions(
-  apiKey: "AIzaSyDJBZt6rgOdOh_kOTFs3teOBvZgpYTZtm0",
-  authDomain: "portfolio-website-f94d3.firebaseapp.com",
-  projectId: "portfolio-website-f94d3",
-  storageBucket: "portfolio-website-f94d3.firebasestorage.app",
-  messagingSenderId: "99606847253",
-  appId: "1:99606847253:web:cf40745b65006b428a931c",
-);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +21,46 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   runApp(const MyApp());
+}
+
+// Warm amber — distinctive without being the overused teal/cyan.
+const _accentColor = Color(0xFFD97706);
+
+ThemeData _buildTheme(Brightness brightness) {
+  final isDark = brightness == Brightness.dark;
+
+  final base = ColorScheme.fromSeed(
+    seedColor: _accentColor,
+    brightness: brightness,
+  );
+
+  // Override surfaces for a chadrawlinson-style cleanliness:
+  // dark  → near-black (no purple tint from Material defaults)
+  // light → crisp off-white
+  final colorScheme = base.copyWith(
+    surface: isDark ? const Color(0xFF0D0D0D) : const Color(0xFFFAFAFA),
+    onSurface: isDark ? const Color(0xFFF0F0F0) : const Color(0xFF111111),
+    surfaceContainerLow:
+        isDark ? const Color(0xFF141414) : const Color(0xFFF5F5F5),
+    surfaceContainer:
+        isDark ? const Color(0xFF1C1C1C) : const Color(0xFFEFEFEF),
+    surfaceContainerHigh:
+        isDark ? const Color(0xFF242424) : const Color(0xFFE8E8E8),
+    primaryContainer:
+        isDark ? const Color(0xFF1C1C1C) : const Color(0xFFFFF8EC),
+    onPrimaryContainer:
+        isDark ? const Color(0xFFF0F0F0) : const Color(0xFF111111),
+  );
+
+  // Apply Poppins to the entire text theme — unified across all styles.
+  final baseTextTheme =
+      isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme;
+
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: colorScheme,
+    textTheme: GoogleFonts.poppinsTextTheme(baseTextTheme),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -39,22 +71,10 @@ class MyApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (context) => MyAppState(),
       child: MaterialApp(
-        title: 'Portfolio App',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.deepPurple,
-            brightness: Brightness.dark,
-          ),
-          textTheme: TextTheme(
-            displayLarge: const TextStyle(
-              fontSize: 72,
-              fontWeight: FontWeight.bold,
-            ),
-            titleLarge: GoogleFonts.roboto(fontSize: 30),
-            bodyMedium: GoogleFonts.poppins(fontSize: 20),
-            displaySmall: GoogleFonts.poppins(),
-          ),
-        ),
+        title: 'Pedro Sanchez — Portfolio',
+        theme: _buildTheme(Brightness.light),
+        darkTheme: _buildTheme(Brightness.dark),
+        themeMode: ThemeMode.system,
         home: const MyHomePage(),
       ),
     );

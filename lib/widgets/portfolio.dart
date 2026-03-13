@@ -12,23 +12,30 @@ class PortfolioSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final portfolioService = PortfolioService();
     final isMobile = MediaQuery.of(context).size.width < 600;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
-      color: Theme.of(context).colorScheme.surface,
+      color: colorScheme.surfaceContainerLow,
       padding: EdgeInsets.symmetric(
-        vertical: isMobile ? 40 : 80,
+        vertical: isMobile ? 60 : 80,
         horizontal: isMobile ? 16 : 64,
       ),
       child: Column(
         children: [
-          Text(
-            'Projects',
-            style: Theme.of(context)
-                .textTheme
-                .displaySmall
-                ?.copyWith(fontWeight: FontWeight.bold),
+          Column(
+            children: [
+              Text(
+                'Projects',
+                style: Theme.of(context)
+                    .textTheme
+                    .displaySmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Container(width: 48, height: 3, color: colorScheme.primary),
+            ],
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 48),
           StreamBuilder<List<PortfolioItem?>>(
             stream: portfolioService.getItems(),
             builder: (context, snapshot) {
@@ -87,102 +94,104 @@ class _ProjectCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Card(
-      elevation: 4,
-      clipBehavior: Clip.antiAlias,
+    return Material(
+      color: colorScheme.surface,
       child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => ProjectDetailPage(item: item),
           ),
         ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(context),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (item.featured)
-                        Icon(Icons.star_rounded,
-                            size: 18, color: colorScheme.primary),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.description,
-                    style: Theme.of(context).textTheme.bodySmall,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const Spacer(),
-                  if (item.technologies.isNotEmpty)
-                    SizedBox(
-                      height: 26,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: item.technologies.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 4),
-                        itemBuilder: (context, i) => Chip(
-                          label: Text(
-                            item.technologies[i],
-                            style: const TextStyle(fontSize: 10),
-                          ),
-                          padding: EdgeInsets.zero,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (item.repoUrl != null)
-                        IconButton(
-                          icon: const FaIcon(FontAwesomeIcons.github, size: 18),
-                          tooltip: 'View on GitHub',
-                          onPressed: () => _launch(item.repoUrl!),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                        ),
-                      if (item.liveUrl != null) ...[
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: const Icon(Icons.open_in_new, size: 18),
-                          tooltip: 'Open live demo',
-                          onPressed: () => _launch(item.liveUrl!),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: colorScheme.outlineVariant),
           ),
-        ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(context),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              item.title,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (item.featured)
+                            Icon(Icons.star_rounded,
+                                size: 16, color: colorScheme.primary),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        item.description,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color:
+                                  colorScheme.onSurface.withValues(alpha: 0.65),
+                              height: 1.5,
+                            ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const Spacer(),
+                      if (item.technologies.isNotEmpty)
+                        SizedBox(
+                          height: 22,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: item.technologies.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 6),
+                            itemBuilder: (context, i) =>
+                                _TechTag(item.technologies[i]),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (item.repoUrl != null)
+                            IconButton(
+                              icon: const FaIcon(FontAwesomeIcons.github,
+                                  size: 16),
+                              tooltip: 'View on GitHub',
+                              onPressed: () => _launch(item.repoUrl!),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                            ),
+                          if (item.liveUrl != null) ...[
+                            const SizedBox(width: 10),
+                            IconButton(
+                              icon: const Icon(Icons.open_in_new, size: 16),
+                              tooltip: 'Open live demo',
+                              onPressed: () => _launch(item.liveUrl!),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
-    ),
-  );
+    );
   }
 
   Widget _buildHeader(BuildContext context) {
@@ -205,12 +214,12 @@ class _ProjectCard extends StatelessWidget {
     return Container(
       height: 110,
       width: double.infinity,
-      color: colorScheme.primaryContainer,
+      color: colorScheme.surfaceContainerHigh,
       child: Center(
         child: FaIcon(
           FontAwesomeIcons.code,
-          size: 36,
-          color: colorScheme.onPrimaryContainer.withValues(alpha: 0.4),
+          size: 28,
+          color: colorScheme.primary.withValues(alpha: 0.35),
         ),
       ),
     );
@@ -224,25 +233,47 @@ class _ProjectCard extends StatelessWidget {
   }
 }
 
+class _TechTag extends StatelessWidget {
+  final String label;
+  const _TechTag(this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              fontSize: 10,
+              color: colorScheme.onSurface.withValues(alpha: 0.6),
+            ),
+      ),
+    );
+  }
+}
+
 class _ErrorProjectCard extends StatelessWidget {
   const _ErrorProjectCard();
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Theme.of(context).colorScheme.errorContainer,
-      elevation: 4,
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      color: colorScheme.errorContainer,
       child: Center(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.warning_amber_rounded,
-                color: Theme.of(context).colorScheme.onErrorContainer),
+                color: colorScheme.onErrorContainer),
             const SizedBox(width: 8),
             Text(
               'Error loading project.',
-              style: TextStyle(
-                  color: Theme.of(context).colorScheme.onErrorContainer),
+              style: TextStyle(color: colorScheme.onErrorContainer),
             ),
           ],
         ),

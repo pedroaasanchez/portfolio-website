@@ -1,69 +1,100 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
 class TopNavigationBar extends StatelessWidget {
-  // A map to hold the keys for each section for easy access.
   final Map<String, GlobalKey> sectionKeys;
 
-  const TopNavigationBar({
-    super.key,
-    required this.sectionKeys,
-  });
-
-  // Helper method to create a single navigation link.
-  Widget _buildNavLink(BuildContext context, String title) {
-    return TextButton(
-      onPressed: () {
-        // Find the key for the section we want to scroll to.
-        final key = sectionKeys[title];
-        if (key != null && key.currentContext != null) {
-          // The magic happens here! Scrollable.ensureVisible scrolls
-          // the view to make the widget with the given context visible.
-          Scrollable.ensureVisible(
-            key.currentContext!,
-            duration: const Duration(milliseconds: 500), // Smooth scroll duration
-            curve: Curves.easeInOut, // Make the scroll animation feel natural
-          );
-        }
-      },
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-          fontSize: 16,
-        ),
-      ),
-    );
-  }
+  const TopNavigationBar({super.key, required this.sectionKeys});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      // The bar is transparent, but we add a subtle gradient for better text visibility.
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.black.withValues(),
-            Colors.transparent,
-          ],
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          color: Theme.of(context)
+              .colorScheme
+              .surface
+              .withValues(alpha: 0.85),
+          padding:
+              const EdgeInsets.symmetric(horizontal: 48, vertical: 18),
+          child: Row(
+            children: [
+              Text(
+                'Pedro Sanchez',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
+                    ),
+              ),
+              const Spacer(),
+              ...sectionKeys.entries.map(
+                (e) => Padding(
+                  padding: const EdgeInsets.only(left: 32),
+                  child: _NavLink(title: e.key, sectionKey: e.value),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end, // Aligns links to the right
-        children: _loadNavLinks(context),
       ),
     );
   }
+}
 
-  List<Widget> _loadNavLinks(BuildContext context) {
-    final List<Widget> links = [];
-    for (var entry in sectionKeys.entries) {
-      links.add(_buildNavLink(context, entry.key));
-      links.add(const SizedBox(width: 20));
-    }
-    return links;
+class _NavLink extends StatefulWidget {
+  final String title;
+  final GlobalKey sectionKey;
+
+  const _NavLink({required this.title, required this.sectionKey});
+
+  @override
+  State<_NavLink> createState() => _NavLinkState();
+}
+
+class _NavLinkState extends State<_NavLink> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: () {
+          if (widget.sectionKey.currentContext != null) {
+            Scrollable.ensureVisible(
+              widget.sectionKey.currentContext!,
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeInOut,
+            );
+          }
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.title,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: _hovered
+                        ? primary
+                        : onSurface.withValues(alpha: 0.7),
+                  ),
+            ),
+            const SizedBox(height: 3),
+            AnimatedOpacity(
+              opacity: _hovered ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 180),
+              child: Container(height: 2, color: primary),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

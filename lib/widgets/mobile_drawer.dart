@@ -2,42 +2,78 @@ import 'package:flutter/material.dart';
 
 class MobileDrawer extends StatelessWidget {
   final Map<String, GlobalKey> sectionKeys;
+
   const MobileDrawer({super.key, required this.sectionKeys});
 
-  // Helper method to create a navigation link inside the drawer.
-  Widget _buildNavLink(
-      BuildContext context, String title, IconData icon) {
-    return ListTile(
-      leading: Icon(icon, color: Theme.of(context).colorScheme.onSurface),
-      title: Text(title),
-      onTap: () {
-        // Close the drawer first
-        Navigator.of(context).pop();
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
 
-        // Scroll to the section
-        final key = sectionKeys[title];
-        if (key != null && key.currentContext != null) {
+    return Drawer(
+      shape: const RoundedRectangleBorder(),
+      backgroundColor: colorScheme.surface,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Pedro Sanchez',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 32,
+                    height: 2,
+                    color: colorScheme.primary,
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 1, color: colorScheme.outlineVariant),
+            const SizedBox(height: 8),
+            ...sectionKeys.entries
+                .map((e) => _NavItem(title: e.key, sectionKey: e.value)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  final String title;
+  final GlobalKey sectionKey;
+
+  const _NavItem({required this.title, required this.sectionKey});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        Navigator.of(context).pop();
+        if (sectionKey.currentContext != null) {
           Scrollable.ensureVisible(
-            key.currentContext!,
+            sectionKey.currentContext!,
             duration: const Duration(milliseconds: 500),
             curve: Curves.easeInOut,
           );
         }
       },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Drawer(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          _buildNavLink(context, 'Home', Icons.home),
-          _buildNavLink(context, 'About Me', Icons.person),
-          _buildNavLink(context, 'Experience', Icons.work_history),
-          _buildNavLink(context, 'Portfolio', Icons.folder),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+        ),
       ),
     );
   }
