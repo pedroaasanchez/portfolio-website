@@ -9,7 +9,7 @@ class SocialMediaIcons extends StatelessWidget {
   const SocialMediaIcons({super.key});
 
   // Helper method to create a reusable icon button.
-  Widget _buildIcon(IconData icon, String url) {
+  Widget _buildIcon(FaIconData icon, String url) {
     return IconButton(
       icon: FaIcon(icon),
       iconSize: 28.0,
