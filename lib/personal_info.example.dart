@@ -32,4 +32,9 @@ class PersonalInfo {
   // Datenschutzerklärung's "right to complain" section.
   static const String supervisoryAuthority =
       'Your local data protection supervisory authority';
+
+  // Shown in the "About Me" section. Paragraphs separated by blank lines.
+  static const String aboutMeBio =
+      'Write a short bio about yourself here.\n\n'
+      'You can use multiple paragraphs, like this one.';
 }

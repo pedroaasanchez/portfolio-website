@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../personal_info.dart';
+
 class AboutMeSection extends StatelessWidget {
   const AboutMeSection({super.key});
 
@@ -27,8 +29,7 @@ class AboutMeSection extends StatelessWidget {
               Container(width: 48, height: 3, color: colorScheme.primary),
               const SizedBox(height: 32),
               Text(
-                "I am a passionate and driven Applied Computer Science student at HTW-Berlin with triple Brazilian, Spanish and German nationality. My journey has taken me from studying Philosophy in Brazil to software development in Berlin, providing me with a unique perspective on problem-solving.\n\n"
-                "With professional experience as both a Software Developer and an IT Administrator, I enjoy building clean, valuable, and user-centric applications. I'm fluent in Portuguese, German, and English, and I am currently focused on expanding my skills in cross-platform development with Flutter to create beautiful and responsive digital experiences.",
+                PersonalInfo.aboutMeBio,
                 style: Theme.of(context)
                     .textTheme
                     .bodyLarge

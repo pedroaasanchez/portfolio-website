@@ -33,9 +33,9 @@ jobs:
       # 4. Generate lib/personal_info.dart (gitignored) from repo secrets.
       #    Required secrets: LEGAL_DISPLAY_NAME, LEGAL_GITHUB_URL,
       #    LEGAL_LINKEDIN_URL, LEGAL_FULL_NAME, LEGAL_ADDRESS_LINE_1..4,
-      #    LEGAL_PHONE_DISPLAY, LEGAL_EMAIL, LEGAL_SUPERVISORY_AUTHORITY.
-      #    phoneUri/emailUri/siteTitle are derived at runtime.
-      #    See lib/personal_info.example.dart.
+      #    LEGAL_PHONE_DISPLAY, LEGAL_EMAIL, LEGAL_SUPERVISORY_AUTHORITY,
+      #    LEGAL_ABOUT_ME_BIO. phoneUri/emailUri/siteTitle are derived at
+      #    runtime. See lib/personal_info.example.dart.
       - name: Generate personal_info.dart
         env:
           LEGAL_DISPLAY_NAME: ${{ secrets.LEGAL_DISPLAY_NAME }}
@@ -49,6 +49,7 @@ jobs:
           LEGAL_PHONE_DISPLAY: ${{ secrets.LEGAL_PHONE_DISPLAY }}
           LEGAL_EMAIL: ${{ secrets.LEGAL_EMAIL }}
           LEGAL_SUPERVISORY_AUTHORITY: ${{ secrets.LEGAL_SUPERVISORY_AUTHORITY }}
+          LEGAL_ABOUT_ME_BIO: ${{ secrets.LEGAL_ABOUT_ME_BIO }}
         run: |
           esc() { printf '%s' "$1" | sed "s/'/\\\\'/g"; }
           cat > lib/personal_info.dart <<EOF
@@ -72,6 +73,7 @@ jobs:
             static const String email = '$(esc "$LEGAL_EMAIL")';
             static String get emailUri => 'mailto:\$email';
             static const String supervisoryAuthority = '$(esc "$LEGAL_SUPERVISORY_AUTHORITY")';
+            static const String aboutMeBio = '''$LEGAL_ABOUT_ME_BIO''';
           }
           EOF
 
