@@ -1,17 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Branding & theme knobs — the things you'd change first when forking this
-/// portfolio template for yourself. Unlike lib/legal_info.dart, none of this
-/// is sensitive, so it's committed normally rather than gitignored.
+/// Generic template knobs — theme and layout, with nothing identifying in
+/// it. Committed normally, unlike lib/personal_info.dart.
 class SiteConfig {
-  static const String displayName = 'Pedro Sanchez';
-  static const String siteTitle = '$displayName — Portfolio';
-
-  static const String githubUrl = 'https://github.com/pedroaasanchez';
-  static const String linkedinUrl =
-      'https://www.linkedin.com/in/pedroaasanchez';
-
   static const double mobileBreakpoint = 785.0;
 
   /// Swap for a different Google Font to re-theme the whole site's type.

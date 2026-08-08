@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../site_config.dart';
+import '../personal_info.dart';
 
 class TopNavigationBar extends StatelessWidget {
   final Map<String, GlobalKey> sectionKeys;
@@ -22,7 +22,7 @@ class TopNavigationBar extends StatelessWidget {
           child: Row(
             children: [
               Text(
-                SiteConfig.displayName,
+                PersonalInfo.displayName,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.4,
