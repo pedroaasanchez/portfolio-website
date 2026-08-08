@@ -1,10 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_website/widgets/portfolio.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import 'firebase_options.dart'; 
+import 'firebase_options.dart';
+import 'site_config.dart';
 
 
 import 'widgets/about_me.dart';
@@ -24,43 +24,43 @@ void main() async {
   runApp(const MyApp());
 }
 
-// Warm amber — distinctive without being the overused teal/cyan.
-const _accentColor = Color(0xFFD97706);
-
 ThemeData _buildTheme(Brightness brightness) {
   final isDark = brightness == Brightness.dark;
 
   final base = ColorScheme.fromSeed(
-    seedColor: _accentColor,
+    seedColor: SiteConfig.accentColor,
     brightness: brightness,
   );
 
-  // Override surfaces for a chadrawlinson-style cleanliness:
-  // dark  → near-black (no purple tint from Material defaults)
-  // light → crisp off-white
+  // Override surfaces for a chadrawlinson-style cleanliness — see
+  // SiteConfig for the dark/light surface colors themselves.
   final colorScheme = base.copyWith(
-    surface: isDark ? const Color(0xFF0D0D0D) : const Color(0xFFFAFAFA),
-    onSurface: isDark ? const Color(0xFFF0F0F0) : const Color(0xFF111111),
-    surfaceContainerLow:
-        isDark ? const Color(0xFF141414) : const Color(0xFFF5F5F5),
-    surfaceContainer:
-        isDark ? const Color(0xFF1C1C1C) : const Color(0xFFEFEFEF),
-    surfaceContainerHigh:
-        isDark ? const Color(0xFF242424) : const Color(0xFFE8E8E8),
-    primaryContainer:
-        isDark ? const Color(0xFF1C1C1C) : const Color(0xFFFFF8EC),
-    onPrimaryContainer:
-        isDark ? const Color(0xFFF0F0F0) : const Color(0xFF111111),
+    surface: isDark ? SiteConfig.darkSurface : SiteConfig.lightSurface,
+    onSurface: isDark ? SiteConfig.darkOnSurface : SiteConfig.lightOnSurface,
+    surfaceContainerLow: isDark
+        ? SiteConfig.darkSurfaceContainerLow
+        : SiteConfig.lightSurfaceContainerLow,
+    surfaceContainer: isDark
+        ? SiteConfig.darkSurfaceContainer
+        : SiteConfig.lightSurfaceContainer,
+    surfaceContainerHigh: isDark
+        ? SiteConfig.darkSurfaceContainerHigh
+        : SiteConfig.lightSurfaceContainerHigh,
+    primaryContainer: isDark
+        ? SiteConfig.darkPrimaryContainer
+        : SiteConfig.lightPrimaryContainer,
+    onPrimaryContainer: isDark
+        ? SiteConfig.darkOnPrimaryContainer
+        : SiteConfig.lightOnPrimaryContainer,
   );
 
-  // Apply Poppins to the entire text theme — unified across all styles.
   final baseTextTheme =
       isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme;
 
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
-    textTheme: GoogleFonts.poppinsTextTheme(baseTextTheme),
+    textTheme: SiteConfig.buildTextTheme(baseTextTheme),
   );
 }
 
@@ -72,7 +72,7 @@ class MyApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (context) => MyAppState(),
       child: MaterialApp(
-        title: 'Pedro Sanchez — Portfolio',
+        title: SiteConfig.siteTitle,
         theme: _buildTheme(Brightness.light),
         darkTheme: _buildTheme(Brightness.dark),
         themeMode: ThemeMode.system,
@@ -124,8 +124,7 @@ class _MyHomePageState extends State<MyHomePage> {
     // LayoutBuilder is the key to creating a responsive UI.
     return LayoutBuilder(builder: (context, constraints) {
       // We define a breakpoint to switch between mobile and desktop layouts.
-      const double breakpoint = 785.0;
-      final bool isMobile = constraints.maxWidth < breakpoint;
+      final bool isMobile = constraints.maxWidth < SiteConfig.mobileBreakpoint;
 
       // This is the main content, shared by both layouts.
       final mainContent = SingleChildScrollView(
