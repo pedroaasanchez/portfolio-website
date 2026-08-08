@@ -57,9 +57,9 @@ without carrying anyone else's personal data into your copy's git history:
   config: accent color, light/dark surface colors, font, mobile breakpoint.
   Nothing here identifies anyone — change it freely.
 - **`lib/personal_info.dart`** — **gitignored**. Everything that identifies
-  a specific person: display name, GitHub/LinkedIn URLs, and the data
-  required for the German Impressum/Datenschutzerklärung (full legal name,
-  postal address, phone, email, supervisory authority). See
+  a specific person: display name, GitHub/LinkedIn URLs, About Me bio, and
+  the data required for the German Impressum/Datenschutzerklärung (full
+  legal name, postal address, phone, email, supervisory authority). See
   `lib/personal_info.example.dart` for the fields to fill in.
 
 In this repo's own deployment, the real `lib/personal_info.dart` is
@@ -121,8 +121,9 @@ Firestore project (values map to `lib/models/`):
 4. **Portrait image** — replace `assets/images/pedro-portrait-bw.jpg` and
    update the path in `hero_header.dart`.
 
-5. **Bio & headline copy** — edit the text directly in `about_me.dart` and
-   `hero_header.dart`.
+5. **Bio & headline copy** — edit `PersonalInfo.aboutMeBio` in
+   `lib/personal_info.dart` for the About Me paragraph; the hero tagline is
+   still inline in `hero_header.dart`.
 
 6. **Firebase** — create your own Firebase project, then run:
    ```
@@ -163,6 +164,7 @@ Firestore project (values map to `lib/models/`):
 | `LEGAL_PHONE_DISPLAY` | Phone number (also used to derive the `tel:` link) |
 | `LEGAL_EMAIL` | Contact email (also used to derive the `mailto:` link) |
 | `LEGAL_SUPERVISORY_AUTHORITY` | Data protection authority named in the Datenschutzerklärung |
+| `LEGAL_ABOUT_ME_BIO` | About Me section paragraph(s) |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare Pages deploy |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Pages deploy |
 
