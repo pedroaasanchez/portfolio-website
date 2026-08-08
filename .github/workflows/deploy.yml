@@ -84,11 +84,13 @@ jobs:
         run: cp -r functions build/web/
 
       # 7. Deploy to Cloudflare Pages
+      #    cloudflare/pages-action@v1 is deprecated by Cloudflare (bundles an
+      #    old Wrangler v2, source of the Miniflare/Wrangler v2 deprecation
+      #    warnings); wrangler-action@v4 is the maintained replacement.
       - name: Deploy to Cloudflare Pages
-        uses: cloudflare/pages-action@v1
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: 'portfolio-v2'
-          directory: build/web # The directory with the build artifacts
+          command: pages deploy build/web --project-name=portfolio-v2 --commit-dirty=true
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
