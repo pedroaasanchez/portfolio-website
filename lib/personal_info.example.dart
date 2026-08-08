@@ -1,11 +1,17 @@
-// Template for lib/legal_info.dart, which is gitignored so personal data
-// used in the Impressum/Datenschutz page never ends up in the public repo.
+// Template for lib/personal_info.dart, which is gitignored so anything
+// identifying you never ends up in the public repo.
 //
-// Copy this file to lib/legal_info.dart and fill in your own details:
-//   cp lib/legal_info.example.dart lib/legal_info.dart
+// Copy this file to lib/personal_info.dart and fill in your own details:
+//   cp lib/personal_info.example.dart lib/personal_info.dart
 
-class LegalInfo {
-  static const String fullName = 'Your Full Legal Name';
+class PersonalInfo {
+  static const String displayName = 'Your Name';
+  static String get siteTitle => '$displayName — Portfolio';
+
+  static const String githubUrl = 'https://github.com/yourhandle';
+  static const String linkedinUrl = 'https://www.linkedin.com/in/yourhandle';
+
+  static const String fullLegalName = 'Your Full Legal Name';
 
   // Must be a real postal address reachable by mail — no PO boxes.
   // A "c/o" line is fine if you have your employer/organization's consent.

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../legal_info.dart';
-import '../site_config.dart';
+import '../personal_info.dart';
 
 /// A reusable widget that displays a row of social media icons.
 class SocialMediaIcons extends StatelessWidget {
@@ -32,10 +31,10 @@ class SocialMediaIcons extends StatelessWidget {
       runSpacing: 16.0,
       alignment: WrapAlignment.center,
       children: [
-        _buildIcon(FontAwesomeIcons.github, SiteConfig.githubUrl),
-        _buildIcon(FontAwesomeIcons.linkedin, SiteConfig.linkedinUrl),
-        _buildIcon(FontAwesomeIcons.envelope, LegalInfo.emailUri),
-        _buildIcon(FontAwesomeIcons.phone, LegalInfo.phoneUri),
+        _buildIcon(FontAwesomeIcons.github, PersonalInfo.githubUrl),
+        _buildIcon(FontAwesomeIcons.linkedin, PersonalInfo.linkedinUrl),
+        _buildIcon(FontAwesomeIcons.envelope, PersonalInfo.emailUri),
+        _buildIcon(FontAwesomeIcons.phone, PersonalInfo.phoneUri),
       ],
     );
   }

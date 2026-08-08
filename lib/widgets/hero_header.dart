@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../site_config.dart';
+import '../personal_info.dart';
 import 'social_media_icons.dart';
 
 class HeroHeader extends StatelessWidget {
@@ -86,7 +86,7 @@ class HeroHeader extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          SiteConfig.displayName,
+          PersonalInfo.displayName,
           style: Theme.of(context).textTheme.displayMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 letterSpacing: -0.5,

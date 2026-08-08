@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../legal_info.dart';
+import '../personal_info.dart';
 
 /// Which section of the combined legal page to scroll to on open.
 enum LegalSection { impressum, datenschutz }
@@ -11,9 +11,9 @@ enum LegalSection { impressum, datenschutz }
 /// is clearly labeled and reachable with its own one-click link — see the
 /// two footer links that open this page at [initialSection].
 ///
-/// Personal data lives in [LegalInfo] (lib/legal_info.dart), which is
-/// gitignored — see lib/legal_info.example.dart for the template, and the
-/// CI workflow for how the real file is generated from repo secrets.
+/// Personal data lives in [PersonalInfo] (lib/personal_info.dart), which is
+/// gitignored — see lib/personal_info.example.dart for the template, and
+/// the CI workflow for how the real file is generated from repo secrets.
 class LegalPage extends StatefulWidget {
   final LegalSection initialSection;
 
@@ -85,7 +85,7 @@ class _LegalPageState extends State<LegalPage> {
 
   Widget _buildImpressum(BuildContext context, TextTheme textTheme) {
     final addressLines =
-        LegalInfo.addressLines.where((l) => l.trim().isNotEmpty);
+        PersonalInfo.addressLines.where((l) => l.trim().isNotEmpty);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,18 +100,18 @@ class _LegalPageState extends State<LegalPage> {
         const Divider(height: 40),
         _buildSectionHeader(context, 'Angaben gemäß § 5 DDG'),
         const SizedBox(height: 12),
-        _InfoLine(LegalInfo.fullName),
+        _InfoLine(PersonalInfo.fullLegalName),
         ...addressLines.map((l) => _InfoLine(l)),
         const SizedBox(height: 32),
         _buildSectionHeader(context, 'Kontakt'),
         const SizedBox(height: 12),
         InkWell(
-          onTap: () => _launchURL(LegalInfo.phoneUri),
-          child: _InfoLine('Telefon: ${LegalInfo.phoneDisplay}'),
+          onTap: () => _launchURL(PersonalInfo.phoneUri),
+          child: _InfoLine('Telefon: ${PersonalInfo.phoneDisplay}'),
         ),
         InkWell(
-          onTap: () => _launchURL(LegalInfo.emailUri),
-          child: _InfoLine('E-Mail: ${LegalInfo.email}'),
+          onTap: () => _launchURL(PersonalInfo.emailUri),
+          child: _InfoLine('E-Mail: ${PersonalInfo.email}'),
         ),
         const SizedBox(height: 32),
         _buildSectionHeader(context, 'Haftungsausschluss'),
@@ -142,7 +142,7 @@ class _LegalPageState extends State<LegalPage> {
 
   Widget _buildDatenschutz(BuildContext context, TextTheme textTheme) {
     final addressLines =
-        LegalInfo.addressLines.where((l) => l.trim().isNotEmpty).join(', ');
+        PersonalInfo.addressLines.where((l) => l.trim().isNotEmpty).join(', ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,11 +157,11 @@ class _LegalPageState extends State<LegalPage> {
         const Divider(height: 40),
         _buildSectionHeader(context, '1. Verantwortlicher'),
         const SizedBox(height: 12),
-        _InfoLine(LegalInfo.fullName),
+        _InfoLine(PersonalInfo.fullLegalName),
         _InfoLine(addressLines),
         InkWell(
-          onTap: () => _launchURL(LegalInfo.emailUri),
-          child: _InfoLine('E-Mail: ${LegalInfo.email}'),
+          onTap: () => _launchURL(PersonalInfo.emailUri),
+          child: _InfoLine('E-Mail: ${PersonalInfo.email}'),
         ),
         const SizedBox(height: 32),
         _buildSectionHeader(context, '2. Hosting & Bereitstellung (Firebase)'),
@@ -187,7 +187,7 @@ class _LegalPageState extends State<LegalPage> {
         const SizedBox(height: 12),
         _buildParagraph(
           textTheme,
-          'Ihnen stehen nach der DSGVO folgende Rechte zu: Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch gegen die Verarbeitung (Art. 21). Wenden Sie sich hierfür gerne an die oben genannte E-Mail-Adresse. Außerdem steht Ihnen ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu, z. B. bei der ${LegalInfo.supervisoryAuthority}.',
+          'Ihnen stehen nach der DSGVO folgende Rechte zu: Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch gegen die Verarbeitung (Art. 21). Wenden Sie sich hierfür gerne an die oben genannte E-Mail-Adresse. Außerdem steht Ihnen ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu, z. B. bei der ${PersonalInfo.supervisoryAuthority}.',
         ),
       ],
     );

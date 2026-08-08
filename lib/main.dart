@@ -4,6 +4,7 @@ import 'package:flutter_website/widgets/portfolio.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
+import 'personal_info.dart';
 import 'site_config.dart';
 
 
@@ -72,7 +73,7 @@ class MyApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (context) => MyAppState(),
       child: MaterialApp(
-        title: SiteConfig.siteTitle,
+        title: PersonalInfo.siteTitle,
         theme: _buildTheme(Brightness.light),
         darkTheme: _buildTheme(Brightness.dark),
         themeMode: ThemeMode.system,
