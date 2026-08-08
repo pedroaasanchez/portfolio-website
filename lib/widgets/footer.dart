@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'impressum_page.dart';
+import 'legal_page.dart';
 
 /// Persistent footer shown at the bottom of the page so the legally
-/// required Impressum link stays reachable from anywhere on the site.
+/// required Impressum and Datenschutz links stay reachable, each with its
+/// own one-click link, from anywhere on the site.
 class Footer extends StatelessWidget {
   const Footer({super.key});
 
@@ -27,20 +28,41 @@ class Footer extends StatelessWidget {
                     color: colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
             ),
-            InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ImpressumPage()),
-              ),
-              child: Text(
-                'Impressum',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurface.withValues(alpha: 0.6),
-                      decoration: TextDecoration.underline,
-                    ),
-              ),
+            _FooterLink(
+              label: 'Impressum',
+              section: LegalSection.impressum,
+            ),
+            _FooterLink(
+              label: 'Datenschutz',
+              section: LegalSection.datenschutz,
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FooterLink extends StatelessWidget {
+  final String label;
+  final LegalSection section;
+
+  const _FooterLink({required this.label, required this.section});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return InkWell(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => LegalPage(initialSection: section)),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurface.withValues(alpha: 0.6),
+              decoration: TextDecoration.underline,
+            ),
       ),
     );
   }
