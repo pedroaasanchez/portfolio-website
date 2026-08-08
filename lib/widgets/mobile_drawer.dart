@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../site_config.dart';
 
 class MobileDrawer extends StatelessWidget {
   final Map<String, GlobalKey> sectionKeys;
@@ -22,7 +23,7 @@ class MobileDrawer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Pedro Sanchez',
+                    SiteConfig.displayName,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
