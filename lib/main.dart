@@ -8,6 +8,7 @@ import 'firebase_options.dart';
 
 
 import 'widgets/about_me.dart';
+import 'widgets/footer.dart';
 import 'widgets/hero_header.dart';
 import 'widgets/mobile_drawer.dart';
 import 'widgets/navigation_bar.dart';
@@ -145,6 +146,7 @@ class _MyHomePageState extends State<MyHomePage> {
               key: _portfolioKey,
               child: const PortfolioSection(),
             ),
+            const Footer(),
           ],
         ),
       );
