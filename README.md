@@ -32,6 +32,11 @@ functions/
   _middleware.js             Cloudflare Pages Function: redirects the *.pages.dev
                               domain to the custom domain
 
+web/
+  index.html, manifest.json  Browser tab title, PWA name/description. Contain a
+                              __DISPLAY_NAME__ placeholder (see "Configuration" below)
+  favicon.png, icons/        Browser tab icon + PWA icons — currently your portrait photo
+
 .github/workflows/deploy.yml  Build + deploy pipeline (see "Deployment" below)
 ```
 
@@ -65,6 +70,14 @@ without carrying anyone else's personal data into your copy's git history:
 In this repo's own deployment, the real `lib/personal_info.dart` is
 generated at build time from GitHub Actions secrets (see `deploy.yml`) —
 it's never committed.
+
+The same principle applies to `web/index.html` and `web/manifest.json`
+(browser tab title, PWA app name): rather than hardcoding a name into those
+committed files, they contain a `__DISPLAY_NAME__` placeholder that CI
+substitutes post-build from the same `LEGAL_DISPLAY_NAME` secret used for
+`personal_info.dart` — see "Deployment" below. For local runs, replace the
+placeholder in those two files directly (there's no local generation step
+for them, unlike `personal_info.dart`).
 
 ### ⚠️ Impressum/Datenschutz is Germany-specific
 
@@ -115,11 +128,17 @@ Firestore project (values map to `lib/models/`):
    ```
    cp lib/personal_info.example.dart lib/personal_info.dart
    ```
+   Also replace the `__DISPLAY_NAME__` placeholder in `web/index.html` and
+   `web/manifest.json` with your own name (CI does this automatically for
+   this repo's deployment; local runs need it done by hand).
 
 3. **Theme** (optional) — edit `lib/site_config.dart` for colors/font/breakpoint.
 
 4. **Portrait image** — replace `assets/images/pedro-portrait-bw.jpg` and
-   update the path in `hero_header.dart`.
+   update the path in `hero_header.dart`. Also replace `web/favicon.png` and
+   the four icons in `web/icons/` (browser tab icon + PWA icons) — currently
+   a square crop of the same portrait, with the maskable variants padded to
+   the icon safe zone using `SiteConfig.accentColor`.
 
 5. **Bio & headline copy** — edit `PersonalInfo.aboutMeBio` in
    `lib/personal_info.dart` for the About Me paragraph; the hero tagline is
@@ -149,8 +168,10 @@ Firestore project (values map to `lib/models/`):
 1. Checks out the repo, sets up Flutter
 2. Generates `lib/personal_info.dart` from repository secrets (see below)
 3. `flutter build web`
-4. Copies `functions/` (Cloudflare Pages Functions) into the build output
-5. Deploys `build/web` to Cloudflare Pages
+4. Substitutes `__DISPLAY_NAME__` in `build/web/index.html` and
+   `build/web/manifest.json` from `LEGAL_DISPLAY_NAME`
+5. Copies `functions/` (Cloudflare Pages Functions) into the build output
+6. Deploys `build/web` to Cloudflare Pages
 
 ### Required GitHub Actions secrets
 
