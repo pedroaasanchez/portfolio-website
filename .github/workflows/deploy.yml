@@ -81,11 +81,21 @@ jobs:
       - name: Build Web
         run: flutter build web
 
-      # 6. Copy funtions to the build directory
+      # 6. Fill in the __DISPLAY_NAME__ placeholder in the build output
+      #    (web/index.html, web/manifest.json) from the same secret used for
+      #    lib/personal_info.dart — keeps it out of the committed template.
+      - name: Set display name in web output
+        env:
+          LEGAL_DISPLAY_NAME: ${{ secrets.LEGAL_DISPLAY_NAME }}
+        run: |
+          escaped=$(printf '%s' "$LEGAL_DISPLAY_NAME" | sed 's/[&/\]/\\&/g')
+          sed -i "s/__DISPLAY_NAME__/$escaped/g" build/web/index.html build/web/manifest.json
+
+      # 7. Copy funtions to the build directory
       - name: Copy Functions to output directory
         run: cp -r functions build/web/
 
-      # 7. Deploy to Cloudflare Pages
+      # 8. Deploy to Cloudflare Pages
       #    cloudflare/pages-action@v1 is deprecated by Cloudflare (bundles an
       #    old Wrangler v2, source of the Miniflare/Wrangler v2 deprecation
       #    warnings); wrangler-action@v4 is the maintained replacement.
