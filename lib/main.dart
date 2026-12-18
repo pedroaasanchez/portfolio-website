@@ -9,6 +9,7 @@ import 'site_config.dart';
 
 
 import 'widgets/about_me.dart';
+import 'widgets/contact.dart';
 import 'widgets/footer.dart';
 import 'widgets/hero_header.dart';
 import 'widgets/mobile_drawer.dart';
@@ -97,6 +98,7 @@ class _MyHomePageState extends State<MyHomePage> {
   final GlobalKey _aboutMeKey = GlobalKey();
   final GlobalKey _experienceKey = GlobalKey();
   final GlobalKey _portfolioKey = GlobalKey(); 
+  final GlobalKey _contactKey = GlobalKey();
 
   // The single scroll controller for the entire page.
   late final ScrollController _scrollController;
@@ -120,6 +122,7 @@ class _MyHomePageState extends State<MyHomePage> {
       'About Me': _aboutMeKey,
       'Experience': _experienceKey,
       'Portfolio': _portfolioKey,
+      'Contact': _contactKey,
     };
 
     // LayoutBuilder is the key to creating a responsive UI.
@@ -146,6 +149,7 @@ class _MyHomePageState extends State<MyHomePage> {
               key: _portfolioKey,
               child: const PortfolioSection(),
             ),
+            Container(key: _contactKey, child: const ContactSection()),
             const Footer(),
           ],
         ),
