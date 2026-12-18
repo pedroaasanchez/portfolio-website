@@ -6,6 +6,13 @@ import 'package:google_fonts/google_fonts.dart';
 class SiteConfig {
   static const double mobileBreakpoint = 785.0;
 
+  /// Below this width the desktop layout uses a tighter hero.
+  static const double compactBreakpoint = 1100.0;
+
+  /// Widest the timeline and project grid get, so they don't stretch on
+  /// large monitors.
+  static const double maxContentWidth = 1100.0;
+
   /// Swap for a different Google Font to re-theme the whole site's type.
   static TextTheme buildTextTheme(TextTheme base) =>
       GoogleFonts.poppinsTextTheme(base);

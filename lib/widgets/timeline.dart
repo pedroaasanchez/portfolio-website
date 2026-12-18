@@ -4,6 +4,7 @@ import 'package:flutter_website/widgets/event_detail_page.dart';
 import '../models/timeline_event.dart';
 import '../services/timeline_service.dart';
 import 'package:intl/intl.dart';
+import '../site_config.dart';
 
 class ExperienceTimeline extends StatelessWidget {
   final ScrollController scrollController;
@@ -23,47 +24,57 @@ class ExperienceTimeline extends StatelessWidget {
     return Container(
       color: colorScheme.surface,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 80.0),
-      child: Column(
-        children: [
-          _SectionHeading(title: 'My Journey'),
-          const SizedBox(height: 48),
-          StreamBuilder<List<TimelineEvent?>>(
-            stream: timelineService.getEvents(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return const Center(child: Text('No experiences found.'));
-              }
-
-              final events = snapshot.data!;
-              String lastYear = '';
-
-              return Column(
-                children: List.generate(events.length, (index) {
-                  final event = events[index];
-                  if (event == null) {
-                    return _ErrorTimelineCard(isMobile: isMobile);
-                  }
-
-                  final currentYear =
-                      DateFormat('yyyy').format(event.startDate.toDate());
-                  final bool showYear = currentYear != lastYear;
-                  lastYear = currentYear;
-
-                  return TimelineItem(
-                    event: event,
-                    isMobile: isMobile,
-                    showYear: showYear,
-                    year: currentYear,
-                    scrollController: scrollController,
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: SiteConfig.maxContentWidth),
+        child: Column(
+          children: [
+            _SectionHeading(title: 'My Journey'),
+            const SizedBox(height: 48),
+            StreamBuilder<List<TimelineEvent?>>(
+              stream: timelineService.getEvents(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return const Center(
+                    child: Text('Couldn\'t load experiences. Please refresh the page.'),
                   );
-                }),
-              );
-            },
-          ),
-        ],
+                }
+                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Center(child: Text('No experiences found.'));
+                }
+
+                final events = snapshot.data!;
+                String lastYear = '';
+
+                return Column(
+                  children: List.generate(events.length, (index) {
+                    final event = events[index];
+                    if (event == null) {
+                      return _ErrorTimelineCard(isMobile: isMobile);
+                    }
+
+                    final currentYear = DateFormat(
+                      'yyyy',
+                    ).format(event.startDate.toDate());
+                    final bool showYear = currentYear != lastYear;
+                    lastYear = currentYear;
+
+                    return TimelineItem(
+                      event: event,
+                      isMobile: isMobile,
+                      showYear: showYear,
+                      year: currentYear,
+                      scrollController: scrollController,
+                    );
+                  }),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -119,9 +130,7 @@ class TimelineItem extends StatelessWidget {
                   child: Center(
                     child: Container(
                       width: 1,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .outlineVariant,
+                      color: Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
                 ),
@@ -166,9 +175,10 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
     final slideBeginOffset = widget.isMobile
         ? const Offset(0.0, 0.15)
         : Offset(widget.event.isWork ? -0.15 : 0.15, 0.0);
@@ -185,8 +195,7 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
 
   void _checkVisibility() {
     if (!mounted) return;
-    final renderBox =
-        _cardKey.currentContext?.findRenderObject() as RenderBox?;
+    final renderBox = _cardKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
     final position = renderBox.localToGlobal(Offset.zero);
     final screenHeight = MediaQuery.of(context).size.height;
@@ -227,10 +236,7 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
               child: Container(
                 decoration: BoxDecoration(
                   border: Border(
-                    left: BorderSide(
-                      color: colorScheme.primary,
-                      width: 3,
-                    ),
+                    left: BorderSide(color: colorScheme.primary, width: 3),
                   ),
                 ),
                 padding: const EdgeInsets.all(16.0),
@@ -240,25 +246,25 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
                     Text(
                       widget.event.displayDate,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: colorScheme.primary,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.3,
-                          ),
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.3,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       widget.event.title,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       widget.event.description,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurface.withValues(alpha: 0.7),
-                            height: 1.5,
-                          ),
+                        color: colorScheme.onSurface.withValues(alpha: 0.7),
+                        height: 1.5,
+                      ),
                     ),
                   ],
                 ),
@@ -283,10 +289,10 @@ class _YearMarker extends StatelessWidget {
         child: Text(
           year,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.primary,
-                letterSpacing: 1.5,
-              ),
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context).colorScheme.primary,
+            letterSpacing: 1.5,
+          ),
         ),
       ),
     );
@@ -306,8 +312,10 @@ class _ErrorTimelineCard extends StatelessWidget {
       padding: const EdgeInsets.all(16.0),
       child: Row(
         children: [
-          Icon(Icons.warning_amber_rounded,
-              color: colorScheme.onErrorContainer),
+          Icon(
+            Icons.warning_amber_rounded,
+            color: colorScheme.onErrorContainer,
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
@@ -348,10 +356,9 @@ class _SectionHeading extends StatelessWidget {
       children: [
         Text(
           title,
-          style: Theme.of(context)
-              .textTheme
-              .displaySmall
-              ?.copyWith(fontWeight: FontWeight.bold),
+          style: Theme.of(
+            context,
+          ).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         Container(

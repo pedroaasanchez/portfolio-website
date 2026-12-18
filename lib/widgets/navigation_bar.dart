@@ -21,14 +21,17 @@ class TopNavigationBar extends StatelessWidget {
               const EdgeInsets.symmetric(horizontal: 48, vertical: 18),
           child: Row(
             children: [
-              Text(
-                PersonalInfo.displayName,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
-                    ),
+              Expanded(
+                child: Text(
+                  PersonalInfo.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
+                      ),
+                ),
               ),
-              const Spacer(),
               ...sectionKeys.entries.map(
                 (e) => Padding(
                   padding: const EdgeInsets.only(left: 32),
