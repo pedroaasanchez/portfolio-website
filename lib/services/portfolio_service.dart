@@ -21,4 +21,10 @@ class PortfolioService {
       }).toList();
     });
   }
+
+  Future<PortfolioItem?> getItem(String id) async {
+    final doc = await _eventsCollection.doc(id).get();
+    final data = doc.data() as Map<String, dynamic>?;
+    return data == null ? null : PortfolioItem.fromJson(data);
+  }
 }
