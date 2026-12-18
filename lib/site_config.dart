@@ -4,6 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 /// Generic template knobs — theme and layout, with nothing identifying in
 /// it. Committed normally, unlike lib/personal_info.dart.
 class SiteConfig {
+  /// One-line role shown under your name in the hero header.
+  static const String heroTagline =
+      'Computer Science Graduate & Software Developer';
+
   static const double mobileBreakpoint = 785.0;
 
   /// Below this width the desktop layout uses a tighter hero.
@@ -12,6 +16,10 @@ class SiteConfig {
   /// Widest the timeline and project grid get, so they don't stretch on
   /// large monitors.
   static const double maxContentWidth = 1100.0;
+
+  /// Intro line of the Get in touch section.
+  static const String contactIntro =
+      'Have a role, a project or a question in mind? Get in touch.';
 
   /// Swap for a different Google Font to re-theme the whole site's type.
   static TextTheme buildTextTheme(TextTheme base) =>

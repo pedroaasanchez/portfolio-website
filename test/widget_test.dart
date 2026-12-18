@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_website/personal_info.dart';
 import 'package:flutter_website/widgets/about_me.dart';
+import 'package:flutter_website/widgets/contact.dart';
 import 'package:flutter_website/widgets/footer.dart';
 import 'package:flutter_website/widgets/hero_header.dart';
 import 'package:flutter_website/widgets/legal_page.dart';
@@ -30,6 +31,7 @@ void main() {
             child: Column(children: [
               HeroHeader(isMobile: entry.value.width < 785),
               const AboutMeSection(),
+              const ContactSection(),
               const Footer(),
             ]),
           ),
@@ -39,6 +41,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text(PersonalInfo.displayName), findsOneWidget);
       expect(find.text('About Me'), findsOneWidget);
+      expect(find.text('Get in touch'), findsOneWidget);
     });
   }
 

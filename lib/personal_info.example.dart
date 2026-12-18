@@ -28,6 +28,10 @@ class PersonalInfo {
   static const String email = 'you@example.com';
   static String get emailUri => 'mailto:$email';
 
+  // Link to your CV PDF, shown as "Download CV" in the Get in touch section.
+  // Leave empty to hide the button.
+  static const String cvUrl = '';
+
   // The data protection authority responsible for your region, shown in the
   // Datenschutzerklärung's "right to complain" section.
   static const String supervisoryAuthority =

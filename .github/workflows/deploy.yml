@@ -36,7 +36,8 @@ jobs:
       #    Required secrets: LEGAL_DISPLAY_NAME, LEGAL_GITHUB_URL,
       #    LEGAL_LINKEDIN_URL, LEGAL_FULL_NAME, LEGAL_ADDRESS_LINE_1..4,
       #    LEGAL_PHONE_DISPLAY, LEGAL_EMAIL, LEGAL_SUPERVISORY_AUTHORITY,
-      #    LEGAL_ABOUT_ME_BIO. phoneUri/emailUri/siteTitle are derived at
+      #    LEGAL_ABOUT_ME_BIO. Optional: CV_URL (empty hides
+      #    the Download CV button). phoneUri/emailUri/siteTitle are derived at
       #    runtime. See lib/personal_info.example.dart.
       - name: Generate personal_info.dart
         env:
@@ -52,6 +53,7 @@ jobs:
           LEGAL_EMAIL: ${{ secrets.LEGAL_EMAIL }}
           LEGAL_SUPERVISORY_AUTHORITY: ${{ secrets.LEGAL_SUPERVISORY_AUTHORITY }}
           LEGAL_ABOUT_ME_BIO: ${{ secrets.LEGAL_ABOUT_ME_BIO }}
+          CV_URL: ${{ secrets.CV_URL }}
         run: |
           esc() { printf '%s' "$1" | sed "s/'/\\\\'/g"; }
           cat > lib/personal_info.dart <<EOF
@@ -74,30 +76,48 @@ jobs:
                 'tel:\${phoneDisplay.replaceAll(RegExp(r'[^0-9+]'), '')}';
             static const String email = '$(esc "$LEGAL_EMAIL")';
             static String get emailUri => 'mailto:\$email';
+            static const String cvUrl = '$(esc "$CV_URL")';
             static const String supervisoryAuthority = '$(esc "$LEGAL_SUPERVISORY_AUTHORITY")';
             static const String aboutMeBio = '''$LEGAL_ABOUT_ME_BIO''';
           }
           EOF
 
-      # 5. Build the Flutter Web App
+      # 4b. Download the portrait (not committed) from a secret URL.
+      - name: Download portrait
+        env:
+          PORTRAIT_URL: ${{ secrets.PORTRAIT_URL }}
+        run: curl -fsSL --proto =https "$PORTRAIT_URL" -o assets/images/portrait.jpg
+
+      # 5. Fail before deploying if the code doesn't analyze cleanly or tests
+      #    break. Infos (e.g. material_ui deprecation notices) don't fail.
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      # 6. Build the Flutter Web App
       - name: Build Web
         run: flutter build web
 
-      # 6. Fill in the __DISPLAY_NAME__ placeholder in the build output
-      #    (web/index.html, web/manifest.json) from the same secret used for
-      #    lib/personal_info.dart — keeps it out of the committed template.
-      - name: Set display name in web output
+      # 7. Fill in the web/ placeholders (name, site URL, description) and
+      #    make the favicon, PWA icons and link-preview image from the
+      #    portrait — keeps personal details out of the committed template.
+      #    Uses Pillow and the runner's preinstalled Google Chrome.
+      - name: Personalize web output
         env:
-          LEGAL_DISPLAY_NAME: ${{ secrets.LEGAL_DISPLAY_NAME }}
+          DISPLAY_NAME: ${{ secrets.LEGAL_DISPLAY_NAME }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+          SITE_DESCRIPTION: ${{ secrets.SITE_DESCRIPTION }}
         run: |
-          escaped=$(printf '%s' "$LEGAL_DISPLAY_NAME" | sed 's/[&/\]/\\&/g')
-          sed -i "s/__DISPLAY_NAME__/$escaped/g" build/web/index.html build/web/manifest.json
+          python3 -m pip install --quiet pillow==13.0.0
+          python3 tool/personalize_web.py build/web
 
-      # 7. Copy funtions to the build directory
+      # 8. Copy funtions to the build directory
       - name: Copy Functions to output directory
         run: cp -r functions build/web/
 
-      # 8. Deploy to Cloudflare Pages
+      # 9. Deploy to Cloudflare Pages
       #    cloudflare/pages-action@v1 is deprecated by Cloudflare (bundles an
       #    old Wrangler v2, source of the Miniflare/Wrangler v2 deprecation
       #    warnings); wrangler-action@v4 is the maintained replacement.

@@ -18,7 +18,22 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Personal portfolio website.">
+  <meta name="description" content="__SITE_DESCRIPTION__">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="canonical" href="__SITE_URL__/">
+
+  <!-- Link previews (Open Graph / X, LinkedIn, Slack, WhatsApp, ...).
+       og-image.png is generated at deploy time by tool/personalize_web.py. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="__DISPLAY_NAME__">
+  <meta property="og:url" content="__SITE_URL__/">
+  <meta property="og:title" content="__DISPLAY_NAME__ — Portfolio">
+  <meta property="og:description" content="__SITE_DESCRIPTION__">
+  <meta property="og:image" content="__SITE_URL__/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="__DISPLAY_NAME__ — Portfolio">
+  <meta name="twitter:card" content="summary_large_image">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -33,6 +48,11 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <noscript>
+    <h1>__DISPLAY_NAME__ — Portfolio</h1>
+    <p>__SITE_DESCRIPTION__</p>
+    <p>This site needs JavaScript. Please enable it to see the full portfolio.</p>
+  </noscript>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
