@@ -69,7 +69,7 @@ class HeroHeader extends StatelessWidget {
               width: size,
               height: size,
               child: Image.asset(
-                'assets/images/pedro-portrait-bw.jpg',
+                'assets/images/portrait.jpg',
                 fit: BoxFit.cover,
               ),
             ),
