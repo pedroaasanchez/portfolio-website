@@ -4,9 +4,12 @@ on:
   push:
     branches:
       - main # This workflow runs on pushes to the main branch
+  workflow_dispatch: # Adds a "Run workflow" button in the Actions tab
 
 jobs:
   build_and_deploy:
+    # Manual runs started from another branch are skipped: only main deploys.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest # Use the latest Ubuntu runner
 
     permissions:
