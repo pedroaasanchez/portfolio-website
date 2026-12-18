@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../personal_info.dart';
+import '../site_config.dart';
 import 'social_media_icons.dart';
 
 class HeroHeader extends StatelessWidget {
@@ -27,14 +28,17 @@ class HeroHeader extends StatelessWidget {
   }
 
   Widget _buildDesktopLayout(BuildContext context) {
+    final compact =
+        MediaQuery.sizeOf(context).width < SiteConfig.compactBreakpoint;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 100),
+      padding: EdgeInsets.symmetric(
+          horizontal: compact ? 48 : 80, vertical: compact ? 80 : 100),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _buildPortraitImage(context, 260.0),
-          const SizedBox(width: 72),
+          _buildPortraitImage(context, compact ? 200.0 : 260.0),
+          SizedBox(width: compact ? 40 : 72),
           Flexible(child: _buildInfoColumn(context, isMobile: false)),
         ],
       ),
