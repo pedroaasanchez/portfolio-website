@@ -33,15 +33,16 @@ functions/
                               domain to the custom domain
 
 web/
-  index.html, manifest.json  Browser tab title, PWA name/description. Contain a
-                              __DISPLAY_NAME__ placeholder (see "Configuration" below)
-  favicon.png, icons/        Browser tab icon + PWA icons — currently your portrait photo
+  index.html, manifest.json  Browser tab title, PWA name/description, link-preview tags.
+                              Contain placeholders (see "Configuration" below)
   robots.txt, sitemap.xml    Crawler rules and sitemap. Like index.html, they contain
                               __SITE_URL__ / __SITE_DESCRIPTION__ placeholders
 
 tool/
-  personalize_web.py         Fills the web/ placeholders in build/web and renders
-                              og-image.png (link preview) from og-image.html
+  personalize_web.py         Fills the web/ placeholders in build/web and makes the
+                              favicon, PWA icons and og-image.png from your portrait
+
+assets/images/portrait.jpg   Gitignored. Your portrait; CI downloads it from PORTRAIT_URL
 
 .github/workflows/deploy.yml  Build + deploy pipeline (see "Deployment" below)
 ```
@@ -82,9 +83,12 @@ app name, link-preview tags, robots.txt, sitemap): rather than hardcoding a
 name, domain or description into those committed files, they contain
 `__DISPLAY_NAME__`, `__SITE_URL__` and `__SITE_DESCRIPTION__` placeholders
 that `tool/personalize_web.py` fills in after the build. It also renders the
-1200×630 link-preview image (`og-image.png`) from your portrait and name. CI
-runs it with values from secrets — see "Deployment" below. To check it
-locally after `flutter build web`:
+1200×630 link-preview image (`og-image.png`), the favicon and the PWA icons
+from your portrait (`assets/images/portrait.jpg`, gitignored). CI downloads
+the portrait from a secret URL and runs the script with values from secrets
+— see "Deployment" below. To check it locally, put your portrait at
+`assets/images/portrait.jpg`, `pip install pillow`, and after
+`flutter build web` run:
 
 ```
 DISPLAY_NAME="Your Name" SITE_URL=https://example.com \
@@ -146,11 +150,11 @@ Firestore project (values map to `lib/models/`):
 
 3. **Theme** (optional) — edit `lib/site_config.dart` for colors/font/breakpoint.
 
-4. **Portrait image** — replace `assets/images/portrait.jpg` (used in the
-   hero and the link-preview image). Also replace `web/favicon.png` and
-   the four icons in `web/icons/` (browser tab icon + PWA icons) — currently
-   a square crop of the same portrait, with the maskable variants padded to
-   the icon safe zone using `SiteConfig.accentColor`.
+4. **Portrait image** — it isn't committed. Put your own at
+   `assets/images/portrait.jpg` for local runs, and host it somewhere public
+   (it's served on the site anyway) for the `PORTRAIT_URL` secret. The
+   favicon, PWA icons and link-preview image are all made from it at build
+   time.
 
 5. **Bio & headline copy** — edit `PersonalInfo.aboutMeBio` in
    `lib/personal_info.dart` for the About Me paragraph; the hero tagline is
@@ -179,9 +183,9 @@ Firestore project (values map to `lib/models/`):
 
 1. Checks out the repo, sets up Flutter
 2. Generates `lib/personal_info.dart` from repository secrets (see below)
-3. `flutter build web`
+3. Downloads the portrait from `PORTRAIT_URL`, then `flutter build web`
 4. Runs `tool/personalize_web.py`: fills the `web/` placeholders and
-   renders the link-preview image
+   makes the favicon, PWA icons and link-preview image
 5. Copies `functions/` (Cloudflare Pages Functions) into the build output
 6. Deploys `build/web` to Cloudflare Pages
 
@@ -192,6 +196,7 @@ Firestore project (values map to `lib/models/`):
 | `LEGAL_DISPLAY_NAME` | Public display name (nav bar, footer, browser title, link previews) |
 | `SITE_URL` | Public site URL, e.g. `https://example.com` (canonical URL, link previews, sitemap) |
 | `SITE_DESCRIPTION` | One-sentence description for search results and link previews |
+| `PORTRAIT_URL` | HTTPS URL of your portrait (hero, favicon, PWA icons, link preview) |
 | `LEGAL_GITHUB_URL` | GitHub profile link |
 | `LEGAL_LINKEDIN_URL` | LinkedIn profile link |
 | `LEGAL_FULL_NAME` | Full legal name for the Impressum |
@@ -219,6 +224,5 @@ vulnerability.
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The portrait photo
-(`assets/images/`, `web/favicon.png`, `web/icons/`) and the personal content
-served from Firestore are not covered by it. Replace them with your own.
+The code is released under the [MIT License](LICENSE). The personal content
+served from Firestore is not covered by it. Replace it with your own.
