@@ -1,23 +1,32 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:flutter_website/widgets/portfolio.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'personal_info.dart';
+import 'models/portfolio_item.dart';
+import 'models/timeline_event.dart';
+import 'services/portfolio_service.dart';
+import 'services/timeline_service.dart';
 import 'site_config.dart';
 
 
 import 'widgets/about_me.dart';
+import 'widgets/event_detail_page.dart';
 import 'widgets/footer.dart';
 import 'widgets/hero_header.dart';
 import 'widgets/mobile_drawer.dart';
 import 'widgets/navigation_bar.dart';
+import 'widgets/project_detail_page.dart';
 import 'widgets/social_media_rail.dart';
 import 'widgets/timeline.dart';
 
 
 void main() async {
+  // Clean URLs (/projects/<id>) instead of /#/projects/<id>.
+  usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -77,8 +86,67 @@ class MyApp extends StatelessWidget {
         theme: _buildTheme(Brightness.light),
         darkTheme: _buildTheme(Brightness.dark),
         themeMode: ThemeMode.system,
-        home: const MyHomePage(),
+        onGenerateRoute: generateRoute,
       ),
+    );
+  }
+}
+
+/// Maps URLs to pages. A detail page opened from the list gets its item as
+/// [RouteSettings.arguments]; a direct link or refresh loads it by id.
+Route<void>? generateRoute(RouteSettings settings) {
+  final segments = Uri.parse(settings.name ?? '/').pathSegments;
+  final Widget? page = switch (segments) {
+    [] => const MyHomePage(),
+    ['projects', final id] => _Loader<PortfolioItem>(
+        initial: settings.arguments as PortfolioItem?,
+        load: () => PortfolioService().getItem(id),
+        builder: (item) => ProjectDetailPage(item: item),
+      ),
+    ['experience', final id] => _Loader<TimelineEvent>(
+        initial: settings.arguments as TimelineEvent?,
+        load: () => TimelineService().getEvent(id),
+        builder: (event) => EventDetailPage(event: event),
+      ),
+    _ => null, // Unknown URLs fall back to the home page.
+  };
+  return page == null
+      ? null
+      : MaterialPageRoute(settings: settings, builder: (_) => page);
+}
+
+class _Loader<T extends Object> extends StatefulWidget {
+  final T? initial;
+  final Future<T?> Function() load;
+  final Widget Function(T) builder;
+
+  const _Loader({this.initial, required this.load, required this.builder});
+
+  @override
+  State<_Loader<T>> createState() => _LoaderState<T>();
+}
+
+class _LoaderState<T extends Object> extends State<_Loader<T>> {
+  // Fetched once, so rebuilds (e.g. window resizes) don't refetch.
+  late final Future<T?> _future =
+      widget.initial != null ? Future.value(widget.initial) : widget.load();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<T?>(
+      future: _future,
+      initialData: widget.initial,
+      builder: (context, snapshot) {
+        if (snapshot.hasData) return widget.builder(snapshot.data as T);
+        return Scaffold(
+          appBar: AppBar(),
+          body: Center(
+            child: snapshot.connectionState == ConnectionState.waiting
+                ? const CircularProgressIndicator()
+                : const Text('Not found.'),
+          ),
+        );
+      },
     );
   }
 }

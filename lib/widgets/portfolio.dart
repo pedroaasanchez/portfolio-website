@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_website/models/portfolio_item.dart';
 import 'package:flutter_website/services/portfolio_service.dart';
-import 'package:flutter_website/widgets/project_detail_page.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -103,9 +102,8 @@ class _ProjectCard extends StatelessWidget {
     return Material(
       color: colorScheme.surface,
       child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => ProjectDetailPage(item: item)),
-        ),
+        onTap: () => Navigator.of(context)
+            .pushNamed('/projects/${item.id}', arguments: item),
         child: Container(
           decoration: BoxDecoration(
             border: Border.all(color: colorScheme.outlineVariant),

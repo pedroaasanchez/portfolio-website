@@ -21,4 +21,10 @@ class TimelineService {
       }).toList();
     });
   }
+
+  Future<TimelineEvent?> getEvent(String id) async {
+    final doc = await _eventsCollection.doc(id).get();
+    final data = doc.data() as Map<String, dynamic>?;
+    return data == null ? null : TimelineEvent.fromJson(data);
+  }
 }

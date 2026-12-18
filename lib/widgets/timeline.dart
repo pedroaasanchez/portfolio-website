@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter_website/widgets/event_detail_page.dart';
 import '../models/timeline_event.dart';
 import '../services/timeline_service.dart';
 import 'package:intl/intl.dart';
@@ -227,11 +226,9 @@ class _AnimatedTimelineCardState extends State<AnimatedTimelineCard>
           child: Material(
             color: colorScheme.surfaceContainerLow,
             child: InkWell(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => EventDetailPage(event: widget.event),
-                ),
+              onTap: () => Navigator.of(context).pushNamed(
+                '/experience/${widget.event.id}',
+                arguments: widget.event,
               ),
               child: Container(
                 decoration: BoxDecoration(
