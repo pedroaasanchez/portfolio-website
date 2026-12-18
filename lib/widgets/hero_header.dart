@@ -71,6 +71,8 @@ class HeroHeader extends StatelessWidget {
               child: Image.asset(
                 'assets/images/portrait.jpg',
                 fit: BoxFit.cover,
+                // The portrait is gitignored, so it can be missing locally.
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),
           ),
