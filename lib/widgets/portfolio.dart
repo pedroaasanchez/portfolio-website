@@ -5,13 +5,16 @@ import 'package:flutter_website/widgets/project_detail_page.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../site_config.dart';
+
 class PortfolioSection extends StatelessWidget {
   const PortfolioSection({super.key});
 
   @override
   Widget build(BuildContext context) {
     final portfolioService = PortfolioService();
-    final isMobile = MediaQuery.of(context).size.width < 600;
+    final isMobile =
+        MediaQuery.sizeOf(context).width < SiteConfig.mobileBreakpoint;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
@@ -20,66 +23,69 @@ class PortfolioSection extends StatelessWidget {
         vertical: isMobile ? 60 : 80,
         horizontal: isMobile ? 16 : 64,
       ),
-      child: Column(
-        children: [
-          Column(
-            children: [
-              Text(
-                'Projects',
-                style: Theme.of(context)
-                    .textTheme
-                    .displaySmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Container(width: 48, height: 3, color: colorScheme.primary),
-            ],
-          ),
-          const SizedBox(height: 48),
-          StreamBuilder<List<PortfolioItem?>>(
-            stream: portfolioService.getItems(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                return const Center(child: Text('Error loading projects.'));
-              }
-              if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return const Center(child: Text('No projects yet.'));
-              }
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: SiteConfig.maxContentWidth),
+        child: Column(
+          children: [
+            Column(
+              children: [
+                Text(
+                  'Projects',
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(width: 48, height: 3, color: colorScheme.primary),
+              ],
+            ),
+            const SizedBox(height: 48),
+            StreamBuilder<List<PortfolioItem?>>(
+              stream: portfolioService.getItems(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return const Center(child: Text('Error loading projects.'));
+                }
+                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Center(child: Text('No projects yet.'));
+                }
 
-              final items = snapshot.data!;
+                final items = snapshot.data!;
 
-              return LayoutBuilder(
-                builder: (context, constraints) {
-                  final crossAxisCount = constraints.maxWidth > 900
-                      ? 3
-                      : constraints.maxWidth > 600
-                          ? 2
-                          : 1;
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final crossAxisCount = constraints.maxWidth > 900
+                        ? 3
+                        : constraints.maxWidth > 600
+                        ? 2
+                        : 1;
 
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: crossAxisCount,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      mainAxisExtent: 280,
-                    ),
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      if (item == null) return const _ErrorProjectCard();
-                      return _ProjectCard(item: item);
-                    },
-                  );
-                },
-              );
-            },
-          ),
-        ],
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: crossAxisCount,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 16,
+                        mainAxisExtent: 280,
+                      ),
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+                        if (item == null) return const _ErrorProjectCard();
+                        return _ProjectCard(item: item);
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -98,9 +104,7 @@ class _ProjectCard extends StatelessWidget {
       color: colorScheme.surface,
       child: InkWell(
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => ProjectDetailPage(item: item),
-          ),
+          MaterialPageRoute(builder: (_) => ProjectDetailPage(item: item)),
         ),
         child: Container(
           decoration: BoxDecoration(
@@ -121,27 +125,27 @@ class _ProjectCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               item.title,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
+                              style: Theme.of(context).textTheme.titleSmall
                                   ?.copyWith(fontWeight: FontWeight.bold),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           if (item.featured)
-                            Icon(Icons.star_rounded,
-                                size: 16, color: colorScheme.primary),
+                            Icon(
+                              Icons.star_rounded,
+                              size: 16,
+                              color: colorScheme.primary,
+                            ),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Text(
                         item.description,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color:
-                                  colorScheme.onSurface.withValues(alpha: 0.65),
-                              height: 1.5,
-                            ),
+                          color: colorScheme.onSurface.withValues(alpha: 0.65),
+                          height: 1.5,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -164,21 +168,18 @@ class _ProjectCard extends StatelessWidget {
                         children: [
                           if (item.repoUrl != null)
                             IconButton(
-                              icon: const FaIcon(FontAwesomeIcons.github,
-                                  size: 16),
+                              icon: const FaIcon(
+                                FontAwesomeIcons.github,
+                                size: 16,
+                              ),
                               tooltip: 'View on GitHub',
                               onPressed: () => _launch(item.repoUrl!),
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
                             ),
                           if (item.liveUrl != null) ...[
-                            const SizedBox(width: 10),
                             IconButton(
                               icon: const Icon(Icons.open_in_new, size: 16),
                               tooltip: 'Open live demo',
                               onPressed: () => _launch(item.liveUrl!),
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
                             ),
                           ],
                         ],
@@ -248,9 +249,9 @@ class _TechTag extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              fontSize: 10,
-              color: colorScheme.onSurface.withValues(alpha: 0.6),
-            ),
+          fontSize: 10,
+          color: colorScheme.onSurface.withValues(alpha: 0.6),
+        ),
       ),
     );
   }
@@ -268,8 +269,10 @@ class _ErrorProjectCard extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.warning_amber_rounded,
-                color: colorScheme.onErrorContainer),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: colorScheme.onErrorContainer,
+            ),
             const SizedBox(width: 8),
             Text(
               'Error loading project.',
