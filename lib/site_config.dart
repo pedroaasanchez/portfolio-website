@@ -4,6 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 /// Generic template knobs — theme and layout, with nothing identifying in
 /// it. Committed normally, unlike lib/personal_info.dart.
 class SiteConfig {
+  /// One-line role shown under your name in the hero header.
+  static const String heroTagline =
+      'Computer Science Graduate & Software Developer';
+
   static const double mobileBreakpoint = 785.0;
 
   /// Below this width the desktop layout uses a tighter hero.

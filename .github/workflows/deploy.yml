@@ -85,11 +85,19 @@ jobs:
           PORTRAIT_URL: ${{ secrets.PORTRAIT_URL }}
         run: curl -fsSL --proto =https "$PORTRAIT_URL" -o assets/images/portrait.jpg
 
-      # 5. Build the Flutter Web App
+      # 5. Fail before deploying if the code doesn't analyze cleanly or tests
+      #    break. Infos (e.g. material_ui deprecation notices) don't fail.
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      # 6. Build the Flutter Web App
       - name: Build Web
         run: flutter build web
 
-      # 6. Fill in the web/ placeholders (name, site URL, description) and
+      # 7. Fill in the web/ placeholders (name, site URL, description) and
       #    make the favicon, PWA icons and link-preview image from the
       #    portrait — keeps personal details out of the committed template.
       #    Uses Pillow and the runner's preinstalled Google Chrome.
@@ -102,11 +110,11 @@ jobs:
           python3 -m pip install --quiet pillow==13.0.0
           python3 tool/personalize_web.py build/web
 
-      # 7. Copy funtions to the build directory
+      # 8. Copy funtions to the build directory
       - name: Copy Functions to output directory
         run: cp -r functions build/web/
 
-      # 8. Deploy to Cloudflare Pages
+      # 9. Deploy to Cloudflare Pages
       #    cloudflare/pages-action@v1 is deprecated by Cloudflare (bundles an
       #    old Wrangler v2, source of the Miniflare/Wrangler v2 deprecation
       #    warnings); wrangler-action@v4 is the maintained replacement.

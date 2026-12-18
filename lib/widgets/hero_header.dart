@@ -107,7 +107,7 @@ class HeroHeader extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'Computer Science Graduate & Software Developer',
+          SiteConfig.heroTagline,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: colorScheme.onSurface.withValues(alpha: 0.65),
                 fontWeight: FontWeight.w400,
