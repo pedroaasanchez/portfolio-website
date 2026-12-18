@@ -83,15 +83,16 @@ jobs:
       - name: Build Web
         run: flutter build web
 
-      # 6. Fill in the __DISPLAY_NAME__ placeholder in the build output
-      #    (web/index.html, web/manifest.json) from the same secret used for
-      #    lib/personal_info.dart — keeps it out of the committed template.
-      - name: Set display name in web output
+      # 6. Fill in the web/ placeholders (name, site URL, description) and
+      #    render the link-preview image from assets/images/portrait.jpg —
+      #    keeps personal details out of the committed template. Uses the
+      #    runner's preinstalled Google Chrome.
+      - name: Personalize web output
         env:
-          LEGAL_DISPLAY_NAME: ${{ secrets.LEGAL_DISPLAY_NAME }}
-        run: |
-          escaped=$(printf '%s' "$LEGAL_DISPLAY_NAME" | sed 's/[&/\]/\\&/g')
-          sed -i "s/__DISPLAY_NAME__/$escaped/g" build/web/index.html build/web/manifest.json
+          DISPLAY_NAME: ${{ secrets.LEGAL_DISPLAY_NAME }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+          SITE_DESCRIPTION: ${{ secrets.SITE_DESCRIPTION }}
+        run: python3 tool/personalize_web.py build/web
 
       # 7. Copy funtions to the build directory
       - name: Copy Functions to output directory

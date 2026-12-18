@@ -36,6 +36,12 @@ web/
   index.html, manifest.json  Browser tab title, PWA name/description. Contain a
                               __DISPLAY_NAME__ placeholder (see "Configuration" below)
   favicon.png, icons/        Browser tab icon + PWA icons — currently your portrait photo
+  robots.txt, sitemap.xml    Crawler rules and sitemap. Like index.html, they contain
+                              __SITE_URL__ / __SITE_DESCRIPTION__ placeholders
+
+tool/
+  personalize_web.py         Fills the web/ placeholders in build/web and renders
+                              og-image.png (link preview) from og-image.html
 
 .github/workflows/deploy.yml  Build + deploy pipeline (see "Deployment" below)
 ```
@@ -71,13 +77,20 @@ In this repo's own deployment, the real `lib/personal_info.dart` is
 generated at build time from GitHub Actions secrets (see `deploy.yml`) —
 it's never committed.
 
-The same principle applies to `web/index.html` and `web/manifest.json`
-(browser tab title, PWA app name): rather than hardcoding a name into those
-committed files, they contain a `__DISPLAY_NAME__` placeholder that CI
-substitutes post-build from the same `LEGAL_DISPLAY_NAME` secret used for
-`personal_info.dart` — see "Deployment" below. For local runs, replace the
-placeholder in those two files directly (there's no local generation step
-for them, unlike `personal_info.dart`).
+The same principle applies to the files in `web/` (browser tab title, PWA
+app name, link-preview tags, robots.txt, sitemap): rather than hardcoding a
+name, domain or description into those committed files, they contain
+`__DISPLAY_NAME__`, `__SITE_URL__` and `__SITE_DESCRIPTION__` placeholders
+that `tool/personalize_web.py` fills in after the build. It also renders the
+1200×630 link-preview image (`og-image.png`) from your portrait and name. CI
+runs it with values from secrets — see "Deployment" below. To check it
+locally after `flutter build web`:
+
+```
+DISPLAY_NAME="Your Name" SITE_URL=https://example.com \
+SITE_DESCRIPTION="One sentence about you." \
+python3 tool/personalize_web.py build/web
+```
 
 ### ⚠️ Impressum/Datenschutz is Germany-specific
 
@@ -128,14 +141,13 @@ Firestore project (values map to `lib/models/`):
    ```
    cp lib/personal_info.example.dart lib/personal_info.dart
    ```
-   Also replace the `__DISPLAY_NAME__` placeholder in `web/index.html` and
-   `web/manifest.json` with your own name (CI does this automatically for
-   this repo's deployment; local runs need it done by hand).
+   The name, site URL and description for `web/` come from secrets at
+   deploy time (see "Configuration" above), so there's nothing to edit there.
 
 3. **Theme** (optional) — edit `lib/site_config.dart` for colors/font/breakpoint.
 
-4. **Portrait image** — replace `assets/images/pedro-portrait-bw.jpg` and
-   update the path in `hero_header.dart`. Also replace `web/favicon.png` and
+4. **Portrait image** — replace `assets/images/portrait.jpg` (used in the
+   hero and the link-preview image). Also replace `web/favicon.png` and
    the four icons in `web/icons/` (browser tab icon + PWA icons) — currently
    a square crop of the same portrait, with the maskable variants padded to
    the icon safe zone using `SiteConfig.accentColor`.
@@ -168,8 +180,8 @@ Firestore project (values map to `lib/models/`):
 1. Checks out the repo, sets up Flutter
 2. Generates `lib/personal_info.dart` from repository secrets (see below)
 3. `flutter build web`
-4. Substitutes `__DISPLAY_NAME__` in `build/web/index.html` and
-   `build/web/manifest.json` from `LEGAL_DISPLAY_NAME`
+4. Runs `tool/personalize_web.py`: fills the `web/` placeholders and
+   renders the link-preview image
 5. Copies `functions/` (Cloudflare Pages Functions) into the build output
 6. Deploys `build/web` to Cloudflare Pages
 
@@ -177,7 +189,9 @@ Firestore project (values map to `lib/models/`):
 
 | Secret | Used for |
 |---|---|
-| `LEGAL_DISPLAY_NAME` | Public display name (nav bar, footer, browser title) |
+| `LEGAL_DISPLAY_NAME` | Public display name (nav bar, footer, browser title, link previews) |
+| `SITE_URL` | Public site URL, e.g. `https://example.com` (canonical URL, link previews, sitemap) |
+| `SITE_DESCRIPTION` | One-sentence description for search results and link previews |
 | `LEGAL_GITHUB_URL` | GitHub profile link |
 | `LEGAL_LINKEDIN_URL` | LinkedIn profile link |
 | `LEGAL_FULL_NAME` | Full legal name for the Impressum |
