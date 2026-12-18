@@ -68,3 +68,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Portrait: downloaded at build time from a secret URL (see README)
+/assets/images/portrait.jpg
