@@ -11,13 +11,13 @@ import 'package:flutter_website/widgets/project_detail_page.dart';
 // Firestore-free: items are passed as route arguments, as the list does.
 void main() {
   final item = PortfolioItem.fromJson({
-    'id': 'website',
-    'title': 'Portfolio Website',
+    'id': 'example-project',
+    'title': 'Example Project',
     'lastUpdate': Timestamp(0, 0),
   });
   final event = TimelineEvent.fromJson({
-    'id': 'cs-degree',
-    'title': 'CS Degree',
+    'id': 'example-role',
+    'title': 'Example Role',
     'startDate': Timestamp(0, 0),
   });
 
@@ -32,12 +32,12 @@ void main() {
   }
 
   testWidgets('/projects/<id> opens the project page', (tester) async {
-    await open(tester, '/projects/website', item);
+    await open(tester, '/projects/example-project', item);
     expect(find.byType(ProjectDetailPage), findsOneWidget);
   });
 
   testWidgets('/experience/<id> opens the experience page', (tester) async {
-    await open(tester, '/experience/cs-degree', event);
+    await open(tester, '/experience/example-role', event);
     expect(find.byType(EventDetailPage), findsOneWidget);
   });
 
