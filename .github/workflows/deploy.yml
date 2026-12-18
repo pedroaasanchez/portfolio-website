@@ -36,7 +36,8 @@ jobs:
       #    Required secrets: LEGAL_DISPLAY_NAME, LEGAL_GITHUB_URL,
       #    LEGAL_LINKEDIN_URL, LEGAL_FULL_NAME, LEGAL_ADDRESS_LINE_1..4,
       #    LEGAL_PHONE_DISPLAY, LEGAL_EMAIL, LEGAL_SUPERVISORY_AUTHORITY,
-      #    LEGAL_ABOUT_ME_BIO. phoneUri/emailUri/siteTitle are derived at
+      #    LEGAL_ABOUT_ME_BIO. Optional: CV_URL (empty hides
+      #    the Download CV button). phoneUri/emailUri/siteTitle are derived at
       #    runtime. See lib/personal_info.example.dart.
       - name: Generate personal_info.dart
         env:
@@ -52,6 +53,7 @@ jobs:
           LEGAL_EMAIL: ${{ secrets.LEGAL_EMAIL }}
           LEGAL_SUPERVISORY_AUTHORITY: ${{ secrets.LEGAL_SUPERVISORY_AUTHORITY }}
           LEGAL_ABOUT_ME_BIO: ${{ secrets.LEGAL_ABOUT_ME_BIO }}
+          CV_URL: ${{ secrets.CV_URL }}
         run: |
           esc() { printf '%s' "$1" | sed "s/'/\\\\'/g"; }
           cat > lib/personal_info.dart <<EOF
@@ -74,6 +76,7 @@ jobs:
                 'tel:\${phoneDisplay.replaceAll(RegExp(r'[^0-9+]'), '')}';
             static const String email = '$(esc "$LEGAL_EMAIL")';
             static String get emailUri => 'mailto:\$email';
+            static const String cvUrl = '$(esc "$CV_URL")';
             static const String supervisoryAuthority = '$(esc "$LEGAL_SUPERVISORY_AUTHORITY")';
             static const String aboutMeBio = '''$LEGAL_ABOUT_ME_BIO''';
           }

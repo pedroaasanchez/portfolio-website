@@ -17,6 +17,10 @@ class SiteConfig {
   /// large monitors.
   static const double maxContentWidth = 1100.0;
 
+  /// Intro line of the Get in touch section.
+  static const String contactIntro =
+      'Have a role, a project or a question in mind? Get in touch.';
+
   /// Swap for a different Google Font to re-theme the whole site's type.
   static TextTheme buildTextTheme(TextTheme base) =>
       GoogleFonts.poppinsTextTheme(base);
