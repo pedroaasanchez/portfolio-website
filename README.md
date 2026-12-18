@@ -197,3 +197,14 @@ stays the same.
 Also update `functions/_middleware.js` — it hardcodes a custom-domain
 redirect (`pedrosanchez.dev` / `portfolio-v2-ega.pages.dev`) that only
 makes sense for this deployment.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for how secrets are handled and how to report a
+vulnerability.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The portrait photo
+(`assets/images/`, `web/favicon.png`, `web/icons/`) and the personal content
+served from Firestore are not covered by it. Replace them with your own.
