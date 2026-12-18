@@ -79,11 +79,19 @@ jobs:
           }
           EOF
 
-      # 5. Build the Flutter Web App
+      # 5. Fail before deploying if the code doesn't analyze cleanly or tests
+      #    break. Infos (e.g. material_ui deprecation notices) don't fail.
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test
+
+      # 6. Build the Flutter Web App
       - name: Build Web
         run: flutter build web
 
-      # 6. Fill in the __DISPLAY_NAME__ placeholder in the build output
+      # 7. Fill in the __DISPLAY_NAME__ placeholder in the build output
       #    (web/index.html, web/manifest.json) from the same secret used for
       #    lib/personal_info.dart — keeps it out of the committed template.
       - name: Set display name in web output
@@ -93,11 +101,11 @@ jobs:
           escaped=$(printf '%s' "$LEGAL_DISPLAY_NAME" | sed 's/[&/\]/\\&/g')
           sed -i "s/__DISPLAY_NAME__/$escaped/g" build/web/index.html build/web/manifest.json
 
-      # 7. Copy funtions to the build directory
+      # 8. Copy funtions to the build directory
       - name: Copy Functions to output directory
         run: cp -r functions build/web/
 
-      # 8. Deploy to Cloudflare Pages
+      # 9. Deploy to Cloudflare Pages
       #    cloudflare/pages-action@v1 is deprecated by Cloudflare (bundles an
       #    old Wrangler v2, source of the Miniflare/Wrangler v2 deprecation
       #    warnings); wrangler-action@v4 is the maintained replacement.
