@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../personal_info.dart';
+import '../site_config.dart';
 
 /// "Get in touch" section: email, LinkedIn and, when [PersonalInfo.cvUrl]
 /// is set, a CV download.
@@ -36,8 +37,7 @@ class ContactSection extends StatelessWidget {
               Container(width: 48, height: 3, color: colorScheme.primary),
               const SizedBox(height: 32),
               Text(
-                'Have a role, a project or a question in mind? '
-                'Send me an email or reach out on LinkedIn.',
+                SiteConfig.contactIntro,
                 style: textTheme.bodyLarge?.copyWith(fontSize: 18, height: 1.7),
               ),
               const SizedBox(height: 32),
