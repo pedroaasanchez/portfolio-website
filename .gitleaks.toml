@@ -1,0 +1,12 @@
+# These Firebase client API keys are public identifiers, not secrets: access is
+# enforced by Firestore security rules and API key restrictions (SECURITY.md).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public Firebase client config"
+regexes = [
+  '''AIzaSyDJBZt6rgOdOh_kOTFs3teOBvZgpYTZtm0''',
+  '''AIzaSyD7du61q1aSYgrDNYOqnWdFIESUaNDQGgI''',
+  '''AIzaSyBr-1zdR2nMY20GmOKC_5eB6K-SFZz2hz8''',
+]

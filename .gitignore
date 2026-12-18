@@ -14,10 +14,23 @@ migrate_working_dir/
 
 #Firebase service account data
 /firestone_timeline_updater/
-lib/firebase_options.dart
-android/app/google-services.json
-ios/Runner/GoogleService-Info.plist
-macos/Runner/GoogleService-Info.plist
+*service-account*.json
+*-firebase-adminsdk-*.json
+
+# Local secrets. Never commit these (see SECURITY.md).
+.env
+.env.*
+.dev.vars
+.wrangler/
+*.pem
+*.p12
+*.jks
+*.keystore
+key.properties
+
+# lib/firebase_options.dart, google-services.json and GoogleService-Info.plist
+# are committed on purpose: they hold public Firebase client identifiers, not
+# secrets, and the web build needs them. See SECURITY.md.
 
 # Everything identifying you (name, social links, Impressum/Datenschutz
 # details) — see lib/personal_info.example.dart. The CI workflow generates
