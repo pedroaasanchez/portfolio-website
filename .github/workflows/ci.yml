@@ -29,9 +29,9 @@ jobs:
 
       - run: flutter pub get
 
-      # personal_info.dart is gitignored; the example's placeholders are
-      # enough to analyze and test.
-      - run: cp lib/personal_info.example.dart lib/personal_info.dart
+      # content/ is gitignored; the example content is enough to analyze
+      # and test (it's also bundled as an asset, so it must exist).
+      - run: mkdir -p content && cp content.example.yaml content/content.yaml
 
       # Infos (material_ui deprecation notices) don't fail, as in deploy.yml.
       - run: flutter analyze --no-fatal-infos

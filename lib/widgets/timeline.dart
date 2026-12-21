@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import '../models/timeline_event.dart';
-import '../services/timeline_service.dart';
+import '../content.dart';
 import 'package:intl/intl.dart';
 import '../site_config.dart';
 
@@ -17,7 +17,6 @@ class ExperienceTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timelineService = TimelineService();
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
@@ -30,34 +29,20 @@ class ExperienceTimeline extends StatelessWidget {
           children: [
             _SectionHeading(title: 'My Journey'),
             const SizedBox(height: 48),
-            StreamBuilder<List<TimelineEvent?>>(
-              stream: timelineService.getEvents(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return const Center(
-                    child: Text('Couldn\'t load experiences. Please refresh the page.'),
-                  );
-                }
-                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            Builder(
+              builder: (context) {
+                final events = SiteContent.experience;
+                if (events.isEmpty) {
                   return const Center(child: Text('No experiences found.'));
                 }
-
-                final events = snapshot.data!;
                 String lastYear = '';
 
                 return Column(
                   children: List.generate(events.length, (index) {
                     final event = events[index];
-                    if (event == null) {
-                      return _ErrorTimelineCard(isMobile: isMobile);
-                    }
-
                     final currentYear = DateFormat(
                       'yyyy',
-                    ).format(event.startDate.toDate());
+                    ).format(event.startDate);
                     final bool showYear = currentYear != lastYear;
                     lastYear = currentYear;
 
@@ -296,52 +281,6 @@ class _YearMarker extends StatelessWidget {
   }
 }
 
-class _ErrorTimelineCard extends StatelessWidget {
-  final bool isMobile;
-  const _ErrorTimelineCard({required this.isMobile});
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final cardContent = Container(
-      margin: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
-      color: colorScheme.errorContainer,
-      padding: const EdgeInsets.all(16.0),
-      child: Row(
-        children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            color: colorScheme.onErrorContainer,
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              'There was an error loading this experience.',
-              style: TextStyle(
-                color: colorScheme.onErrorContainer,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (isMobile) return cardContent;
-
-    return IntrinsicHeight(
-      child: Row(
-        children: [
-          const Spacer(),
-          SizedBox(width: 80, child: Container()),
-          Expanded(child: cardContent),
-        ],
-      ),
-    );
-  }
-}
-
-// Shared section heading used by the timeline section.
 class _SectionHeading extends StatelessWidget {
   final String title;
   const _SectionHeading({required this.title});

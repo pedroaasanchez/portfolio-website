@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_website/models/portfolio_item.dart';
-import 'package:flutter_website/services/portfolio_service.dart';
+import 'package:flutter_website/content.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -11,7 +11,6 @@ class PortfolioSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final portfolioService = PortfolioService();
     final isMobile =
         MediaQuery.sizeOf(context).width < SiteConfig.mobileBreakpoint;
     final colorScheme = Theme.of(context).colorScheme;
@@ -40,20 +39,12 @@ class PortfolioSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 48),
-            StreamBuilder<List<PortfolioItem?>>(
-              stream: portfolioService.getItems(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (snapshot.hasError) {
-                  return const Center(child: Text('Error loading projects.'));
-                }
-                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            Builder(
+              builder: (context) {
+                final items = SiteContent.projects;
+                if (items.isEmpty) {
                   return const Center(child: Text('No projects yet.'));
                 }
-
-                final items = snapshot.data!;
 
                 return LayoutBuilder(
                   builder: (context, constraints) {
@@ -74,9 +65,7 @@ class PortfolioSection extends StatelessWidget {
                       ),
                       itemCount: items.length,
                       itemBuilder: (context, index) {
-                        final item = items[index];
-                        if (item == null) return const _ErrorProjectCard();
-                        return _ProjectCard(item: item);
+                        return _ProjectCard(item: items[index]);
                       },
                     );
                   },
@@ -249,34 +238,6 @@ class _TechTag extends StatelessWidget {
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           fontSize: 10,
           color: colorScheme.onSurface.withValues(alpha: 0.6),
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorProjectCard extends StatelessWidget {
-  const _ErrorProjectCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      color: colorScheme.errorContainer,
-      child: Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.warning_amber_rounded,
-              color: colorScheme.onErrorContainer,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'Error loading project.',
-              style: TextStyle(color: colorScheme.onErrorContainer),
-            ),
-          ],
         ),
       ),
     );

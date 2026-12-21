@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class PortfolioItem {
   final String id;
   final String title;
@@ -10,7 +8,6 @@ class PortfolioItem {
   final String? liveUrl;
   final String? imageUrl;
   final bool featured;
-  final Timestamp lastUpdate;
 
   PortfolioItem({
     required this.id,
@@ -22,24 +19,27 @@ class PortfolioItem {
     this.liveUrl,
     this.imageUrl,
     required this.featured,
-    required this.lastUpdate,
   });
 
-  factory PortfolioItem.fromJson(Map<String, dynamic> json) {
-    List<String> safeStringList(dynamic list) =>
-        list is List ? list.whereType<String>().toList() : [];
+  /// From one entry of `projects:` in content.yaml.
+  factory PortfolioItem.fromJson(Map json) {
+    String? opt(String key) {
+      final v = (json[key] ?? '').toString().trim();
+      return v.isEmpty ? null : v;
+    }
 
     return PortfolioItem(
-      id: json['id'] as String? ?? '',
-      title: json['title'] as String? ?? 'Untitled',
-      description: json['description'] as String? ?? '',
-      longDescription: json['longDescription'] as String?,
-      technologies: safeStringList(json['technologies']),
-      repoUrl: json['repoUrl'] as String?,
-      liveUrl: json['liveUrl'] as String?,
-      imageUrl: json['imageUrl'] as String?,
-      featured: json['featured'] as bool? ?? false,
-      lastUpdate: json['lastUpdate'] as Timestamp? ?? Timestamp.now(),
+      id: opt('id') ?? '',
+      title: opt('title') ?? 'Untitled',
+      description: opt('description') ?? '',
+      longDescription: opt('summary'),
+      technologies: json['technologies'] is List
+          ? [for (final t in json['technologies']) '$t']
+          : [],
+      repoUrl: opt('repoUrl'),
+      liveUrl: opt('liveUrl'),
+      imageUrl: opt('imageUrl'),
+      featured: json['featured'] == true,
     );
   }
 }

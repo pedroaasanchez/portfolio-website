@@ -1,15 +1,11 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:flutter_website/widgets/portfolio.dart';
 import 'package:provider/provider.dart';
 
-import 'firebase_options.dart';
-import 'personal_info.dart';
+import 'content.dart';
 import 'models/portfolio_item.dart';
 import 'models/timeline_event.dart';
-import 'services/portfolio_service.dart';
-import 'services/timeline_service.dart';
 import 'site_config.dart';
 
 
@@ -29,9 +25,7 @@ void main() async {
   // Clean URLs (/projects/<id>) instead of /#/projects/<id>.
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await SiteContent.loadAsset();
   runApp(const MyApp());
 }
 
@@ -83,7 +77,7 @@ class MyApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (context) => MyAppState(),
       child: MaterialApp(
-        title: PersonalInfo.siteTitle,
+        title: SiteContent.siteTitle,
         theme: _buildTheme(Brightness.light),
         darkTheme: _buildTheme(Brightness.dark),
         themeMode: ThemeMode.system,
@@ -101,12 +95,14 @@ Route<void>? generateRoute(RouteSettings settings) {
     [] => const MyHomePage(),
     ['projects', final id] => _Loader<PortfolioItem>(
         initial: settings.arguments as PortfolioItem?,
-        load: () => PortfolioService().getItem(id),
+        load: () async =>
+            SiteContent.projects.where((p) => p.id == id).firstOrNull,
         builder: (item) => ProjectDetailPage(item: item),
       ),
     ['experience', final id] => _Loader<TimelineEvent>(
         initial: settings.arguments as TimelineEvent?,
-        load: () => TimelineService().getEvent(id),
+        load: () async =>
+            SiteContent.experience.where((e) => e.id == id).firstOrNull,
         builder: (event) => EventDetailPage(event: event),
       ),
     _ => null, // Unknown URLs fall back to the home page.

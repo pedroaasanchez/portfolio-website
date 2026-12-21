@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../personal_info.dart';
+import '../content.dart';
 
 /// Which section of the combined legal page to scroll to on open.
 enum LegalSection { impressum, datenschutz }
@@ -11,9 +11,8 @@ enum LegalSection { impressum, datenschutz }
 /// is clearly labeled and reachable with its own one-click link — see the
 /// two footer links that open this page at [initialSection].
 ///
-/// Personal data lives in [PersonalInfo] (lib/personal_info.dart), which is
-/// gitignored — see lib/personal_info.example.dart for the template, and
-/// the CI workflow for how the real file is generated from repo secrets.
+/// Personal data comes from [SiteContent], i.e. content/content.yaml, which
+/// is gitignored — see content.example.yaml for the format.
 class LegalPage extends StatefulWidget {
   final LegalSection initialSection;
 
@@ -85,7 +84,7 @@ class _LegalPageState extends State<LegalPage> {
 
   Widget _buildImpressum(BuildContext context, TextTheme textTheme) {
     final addressLines =
-        PersonalInfo.addressLines.where((l) => l.trim().isNotEmpty);
+        SiteContent.addressLines.where((l) => l.trim().isNotEmpty);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,18 +99,19 @@ class _LegalPageState extends State<LegalPage> {
         const Divider(height: 40),
         _buildSectionHeader(context, 'Angaben gemäß § 5 DDG'),
         const SizedBox(height: 12),
-        _InfoLine(PersonalInfo.fullLegalName),
+        _InfoLine(SiteContent.fullLegalName),
         ...addressLines.map((l) => _InfoLine(l)),
         const SizedBox(height: 32),
         _buildSectionHeader(context, 'Kontakt'),
         const SizedBox(height: 12),
+        if (SiteContent.phoneDisplay.isNotEmpty)
+          InkWell(
+            onTap: () => _launchURL(SiteContent.phoneUri),
+            child: _InfoLine('Telefon: ${SiteContent.phoneDisplay}'),
+          ),
         InkWell(
-          onTap: () => _launchURL(PersonalInfo.phoneUri),
-          child: _InfoLine('Telefon: ${PersonalInfo.phoneDisplay}'),
-        ),
-        InkWell(
-          onTap: () => _launchURL(PersonalInfo.emailUri),
-          child: _InfoLine('E-Mail: ${PersonalInfo.email}'),
+          onTap: () => _launchURL(SiteContent.emailUri),
+          child: _InfoLine('E-Mail: ${SiteContent.email}'),
         ),
         const SizedBox(height: 32),
         _buildSectionHeader(context, 'Haftungsausschluss'),
@@ -142,7 +142,7 @@ class _LegalPageState extends State<LegalPage> {
 
   Widget _buildDatenschutz(BuildContext context, TextTheme textTheme) {
     final addressLines =
-        PersonalInfo.addressLines.where((l) => l.trim().isNotEmpty).join(', ');
+        SiteContent.addressLines.where((l) => l.trim().isNotEmpty).join(', ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,23 +157,23 @@ class _LegalPageState extends State<LegalPage> {
         const Divider(height: 40),
         _buildSectionHeader(context, '1. Verantwortlicher'),
         const SizedBox(height: 12),
-        _InfoLine(PersonalInfo.fullLegalName),
+        _InfoLine(SiteContent.fullLegalName),
         _InfoLine(addressLines),
         InkWell(
-          onTap: () => _launchURL(PersonalInfo.emailUri),
-          child: _InfoLine('E-Mail: ${PersonalInfo.email}'),
+          onTap: () => _launchURL(SiteContent.emailUri),
+          child: _InfoLine('E-Mail: ${SiteContent.email}'),
         ),
         const SizedBox(height: 32),
-        _buildSectionHeader(context, '2. Hosting & Bereitstellung (Firebase)'),
+        _buildSectionHeader(context, '2. Hosting & Bereitstellung (Cloudflare)'),
         const SizedBox(height: 12),
         _buildParagraph(
           textTheme,
-          'Diese Website wird über Firebase Hosting, einen Dienst der Google Ireland Limited bzw. Google LLC ("Google"), ausgeliefert. Die dynamischen Inhalte (z. B. Erfahrungs- und Portfolio-Einträge) werden über Cloud Firestore, ebenfalls ein Google-Dienst, direkt vom Browser abgerufen. Beim Aufruf dieser Seite verarbeitet Google dabei automatisch technische Verbindungsdaten, insbesondere die IP-Adresse des zugreifenden Geräts, Datum und Uhrzeit des Zugriffs sowie den Browsertyp. Diese Verarbeitung ist technisch notwendig, um die Website und ihre Inhalte auszuliefern; eine Auswertung zu Analyse- oder Marketingzwecken findet nicht statt.',
+          'Diese Website wird über Cloudflare Pages, einen Dienst der Cloudflare, Inc. ("Cloudflare"), ausgeliefert. Alle Inhalte sind Teil der ausgelieferten Website; es werden keine Inhalte aus einer Datenbank nachgeladen. Beim Aufruf dieser Seite verarbeitet Cloudflare automatisch technische Verbindungsdaten, insbesondere die IP-Adresse des zugreifenden Geräts, Datum und Uhrzeit des Zugriffs sowie den Browsertyp. Diese Verarbeitung ist technisch notwendig, um die Website auszuliefern; eine Auswertung zu Analyse- oder Marketingzwecken findet nicht statt.',
         ),
         const SizedBox(height: 12),
         _buildParagraph(
           textTheme,
-          'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer technisch fehlerfreien und sicheren Bereitstellung der Website). Mit Google besteht ein Auftragsverarbeitungsvertrag (Cloud Data Processing Addendum) gemäß Art. 28 DSGVO. Eine Verarbeitung der Daten kann dabei auch auf Servern außerhalb der EU/des EWR, u. a. in den USA, stattfinden; Google stellt hierfür geeignete Garantien in Form der EU-Standardvertragsklauseln bereit.',
+          'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer technisch fehlerfreien und sicheren Bereitstellung der Website). Mit Cloudflare besteht ein Auftragsverarbeitungsvertrag (Data Processing Addendum) gemäß Art. 28 DSGVO. Eine Verarbeitung der Daten kann dabei auch auf Servern außerhalb der EU/des EWR, u. a. in den USA, stattfinden; Cloudflare ist hierfür unter dem EU-US Data Privacy Framework zertifiziert und stellt zusätzlich die EU-Standardvertragsklauseln bereit.',
         ),
         const SizedBox(height: 32),
         _buildSectionHeader(context, '3. Keine Cookies, kein Tracking'),
@@ -187,7 +187,7 @@ class _LegalPageState extends State<LegalPage> {
         const SizedBox(height: 12),
         _buildParagraph(
           textTheme,
-          'Ihnen stehen nach der DSGVO folgende Rechte zu: Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch gegen die Verarbeitung (Art. 21). Wenden Sie sich hierfür gerne an die oben genannte E-Mail-Adresse. Außerdem steht Ihnen ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu, z. B. bei der ${PersonalInfo.supervisoryAuthority}.',
+          'Ihnen stehen nach der DSGVO folgende Rechte zu: Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch gegen die Verarbeitung (Art. 21). Wenden Sie sich hierfür gerne an die oben genannte E-Mail-Adresse. Außerdem steht Ihnen ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu, z. B. bei der ${SiteContent.supervisoryAuthority}.',
         ),
       ],
     );

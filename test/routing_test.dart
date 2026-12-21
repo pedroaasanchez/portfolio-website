@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,22 +7,21 @@ import 'package:flutter_website/models/timeline_event.dart';
 import 'package:flutter_website/widgets/event_detail_page.dart';
 import 'package:flutter_website/widgets/project_detail_page.dart';
 
-// Firestore-free: items are passed as route arguments, as the list does.
+// Items are passed as route arguments, as the lists on the home page do.
 void main() {
   final item = PortfolioItem.fromJson({
     'id': 'example-project',
     'title': 'Example Project',
-    'lastUpdate': Timestamp(0, 0),
   });
   final event = TimelineEvent.fromJson({
     'id': 'example-role',
     'title': 'Example Role',
-    'startDate': Timestamp(0, 0),
+    'start': '2024-02',
   });
 
   Future<void> open(WidgetTester tester, String name, Object arg) async {
     await tester.pumpWidget(MaterialApp(
-      home: const SizedBox(), // stands in for the Firestore-backed home page
+      home: const SizedBox(), // stands in for the home page
       onGenerateRoute: generateRoute,
     ));
     tester.state<NavigatorState>(find.byType(Navigator))

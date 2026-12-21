@@ -32,10 +32,10 @@ key.properties
 # are committed on purpose: they hold public Firebase client identifiers, not
 # secrets, and the web build needs them. See SECURITY.md.
 
-# Everything identifying you (name, social links, Impressum/Datenschutz
-# details) — see lib/personal_info.example.dart. The CI workflow generates
-# the real file from GitHub Actions secrets before building.
-lib/personal_info.dart
+# Everything identifying you (name, bio, contact, Impressum, timeline,
+# projects, portrait) — see content.example.yaml. The deploy workflow checks
+# out your private content repository into content/ before building.
+/content/
 
 # IntelliJ related
 *.iml
@@ -69,5 +69,5 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Portrait: downloaded at build time from a secret URL (see README)
+# Portrait: copied from content/portrait.jpg at build time
 /assets/images/portrait.jpg
