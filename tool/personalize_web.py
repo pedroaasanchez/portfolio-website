@@ -1,12 +1,12 @@
 """Fill the web/ placeholders in a Flutter build and make its images from the portrait.
 
-Usage: DISPLAY_NAME=... SITE_URL=https://example.com SITE_DESCRIPTION=... \
-       python3 tool/personalize_web.py build/web
+Usage: python3 tool/personalize_web.py build/web
 
-Keeps personal details out of the committed files: CI passes them from secrets.
-Reads assets/images/portrait.jpg (gitignored; CI downloads it from a secret URL)
-to write the favicon, PWA icons and link-preview image. Needs Pillow, and
-Chrome/Chromium for the preview (set CHROME if it isn't google-chrome on PATH).
+Keeps personal details out of the committed files: name, URL and description
+come from content/content.yaml (site:), and assets/images/portrait.jpg (copied
+from content/portrait.jpg) makes the favicon, PWA icons and link-preview image.
+Both are gitignored. Needs Pillow, PyYAML, and Chrome/Chromium for the preview
+(set CHROME if it isn't google-chrome on PATH).
 """
 import html
 import json
@@ -18,31 +18,33 @@ import sys
 import tempfile
 from urllib.parse import urlparse
 
+import yaml
 from PIL import Image, ImageOps
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PORTRAIT = ROOT / "assets/images/portrait.jpg"
+CONTENT = ROOT / "content/content.yaml"
 ACCENT = "#D97706"  # SiteConfig.accentColor, used as the maskable icons' padding
 
 
-def env(name):
-    value = os.environ.get(name, "").strip()
+def site(key):
+    value = str((yaml.safe_load(CONTENT.read_text(encoding="utf-8"))["site"] or {}).get(key) or "").strip()
     if not value:
-        sys.exit(f"{name} is not set")
+        sys.exit(f"site.{key} is empty in {CONTENT}")
     return value
 
 
 def main(out):
     if not PORTRAIT.is_file():
         sys.exit(f"{PORTRAIT} is missing")
-    name = env("DISPLAY_NAME")
-    url = env("SITE_URL").rstrip("/")
+    name = site("name")
+    url = site("url").rstrip("/")
     if urlparse(url).scheme != "https":
-        sys.exit("SITE_URL must start with https://")
+        sys.exit("site.url must start with https://")
     values = {
         "__DISPLAY_NAME__": name,
         "__SITE_URL__": url,
-        "__SITE_DESCRIPTION__": env("SITE_DESCRIPTION"),
+        "__SITE_DESCRIPTION__": site("description"),
     }
 
     def fill(text, escape):

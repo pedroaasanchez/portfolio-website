@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../personal_info.dart';
+import '../content.dart';
 
 /// A custom widget for the static side rail containing social media icons.
 class SocialMediaRail extends StatelessWidget {
@@ -32,13 +32,15 @@ class SocialMediaRail extends StatelessWidget {
         // MainAxisAlignment.center centers the icons vertically.
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _buildIcon(FontAwesomeIcons.github, PersonalInfo.githubUrl),
+          _buildIcon(FontAwesomeIcons.github, SiteContent.githubUrl),
           const SizedBox(height: 20),
-          _buildIcon(FontAwesomeIcons.linkedin, PersonalInfo.linkedinUrl),
+          _buildIcon(FontAwesomeIcons.linkedin, SiteContent.linkedinUrl),
           const SizedBox(height: 20),
-          _buildIcon(FontAwesomeIcons.envelope, PersonalInfo.emailUri),
-          const SizedBox(height: 20),
-          _buildIcon(FontAwesomeIcons.phone, PersonalInfo.phoneUri),
+          _buildIcon(FontAwesomeIcons.envelope, SiteContent.emailUri),
+          if (SiteContent.phoneDisplay.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            _buildIcon(FontAwesomeIcons.phone, SiteContent.phoneUri),
+          ],
         ],
       ),
     );

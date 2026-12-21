@@ -1,7 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 
-// Certificate model remains the same
 class Certificate {
   final String name;
   final String url;
@@ -9,19 +7,19 @@ class Certificate {
 
   Certificate({required this.name, required this.url, required this.grade});
 
-  factory Certificate.fromJson(Map<String, dynamic> json) {
+  factory Certificate.fromJson(Map json) {
     return Certificate(
-      name: json['name'] as String? ?? '',
-      url: json['url'] as String? ?? '',
-      grade: json['grade'] as String? ?? '',
+      name: '${json['name'] ?? ''}',
+      url: '${json['url'] ?? ''}',
+      grade: '${json['grade'] ?? ''}',
     );
   }
 }
 
 class TimelineEvent {
   final String id;
-  final Timestamp startDate;
-  final Timestamp? endDate; // Nullable for ongoing/single-date events
+  final DateTime startDate;
+  final DateTime? endDate; // Nullable for ongoing/single-date events
   final String title;
   final String description;
   final String longDescription;
@@ -47,8 +45,8 @@ class TimelineEvent {
   /// This getter contains all the logic to format the start and end dates
   /// into a user-friendly string.
   String get displayDate {
-    final startDateTime = startDate.toDate();
-    final endDateTime = endDate?.toDate();
+    final startDateTime = startDate;
+    final endDateTime = endDate;
 
     // Ongoing event (no end date)
     if (endDateTime == null) {
@@ -81,21 +79,34 @@ class TimelineEvent {
   }
 
 
-  factory TimelineEvent.fromJson(Map<String, dynamic> json) {
-    List<String> safeStringListCast(dynamic list) => (list is List) ? list.whereType<String>().toList() : [];
-    List<Certificate> safeCertificateListCast(dynamic list) => (list is List) ? list.whereType<Map<String, dynamic>>().map((certJson) => Certificate.fromJson(certJson)).toList() : [];
+  /// From one entry of `experience:` in content.yaml.
+  factory TimelineEvent.fromJson(Map json) {
+    List<String> strings(dynamic v) =>
+        v is List ? [for (final x in v) '$x'] : [];
+    String str(String key) => (json[key] ?? '').toString().trim();
 
     return TimelineEvent(
-      id: json['id'] as String? ?? '',
-      startDate: json['startDate'] as Timestamp? ?? Timestamp.now(),
-      endDate: json['endDate'] as Timestamp?,
-      title: json['title'] as String? ?? 'Invalid Title',
-      description: json['description'] as String? ?? 'Invalid Description',
-      longDescription: json['longDescription'] as String? ?? '',
-      isWork: json['isWork'] as bool? ?? false,
-      skills: safeStringListCast(json['skills']),
-      certificates: safeCertificateListCast(json['certificates']),
-      websites: safeStringListCast(json['websites']),
+      id: str('id'),
+      startDate: parseContentDate(str('start')) ?? DateTime(1970),
+      endDate: parseContentDate(str('end')),
+      title: str('title'),
+      description: str('organization'),
+      longDescription: str('summary'),
+      isWork: str('type') == 'work',
+      skills: strings(json['skills']),
+      certificates: [
+        for (final c in json['certificates'] is List ? json['certificates'] : [])
+          if (c is Map) Certificate.fromJson(c)
+      ],
+      websites: strings(json['links']),
     );
   }
+}
+
+/// Parses YYYY, YYYY-MM or YYYY-MM-DD; null when empty.
+DateTime? parseContentDate(String s) {
+  if (s.isEmpty) return null;
+  final parts = s.split('-').map(int.parse).toList();
+  return DateTime(parts[0], parts.length > 1 ? parts[1] : 1,
+      parts.length > 2 ? parts[2] : 1);
 }

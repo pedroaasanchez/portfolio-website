@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../personal_info.dart';
+import '../content.dart';
 
 class AboutMeSection extends StatelessWidget {
   const AboutMeSection({super.key});
@@ -29,7 +29,7 @@ class AboutMeSection extends StatelessWidget {
               Container(width: 48, height: 3, color: colorScheme.primary),
               const SizedBox(height: 32),
               Text(
-                PersonalInfo.aboutMeBio,
+                SiteContent.aboutMeBio,
                 style: Theme.of(context)
                     .textTheme
                     .bodyLarge

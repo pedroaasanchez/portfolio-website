@@ -1,0 +1,95 @@
+# Example content for the site. Everything that is about you lives in one
+# file like this one, never in the code.
+#
+# Local setup:   mkdir -p content && cp content.example.yaml content/content.yaml
+# Deployment:    keep content/ in a private repository (content.yaml plus
+#                portrait.jpg); deploy.yml checks it out into content/.
+#
+# Fields marked "(not shown yet)" are part of the format already, so you can
+# fill them in once; the site starts showing them in a later release.
+# Dates are YYYY-MM or YYYY-MM-DD. Leave an optional field empty ("") or out.
+
+site:
+  name: Your Name                       # nav bar, hero, page title, link previews
+  url: https://example.com              # canonical URL and link previews (https)
+  description: Software developer based in Your City.  # search results and link previews
+  tagline: Software Developer           # one line under your name in the hero
+  availability: ""                      # (not shown yet) line under the tagline, e.g. "Open to junior roles in Berlin"
+  cvUrl: ""                             # link to your CV PDF; empty hides the Download CV button
+
+about: |
+  Write a short bio about yourself here.
+
+  You can use multiple paragraphs, like this one.
+
+contact:
+  intro: Have a role, a project or a question in mind? Get in touch.
+  lookingFor: ""                        # (not shown yet) second line in Get in touch
+  email: you@example.com
+  phone: ""                             # optional; shown in the sidebar and Impressum
+  github: https://github.com/yourhandle
+  linkedin: https://www.linkedin.com/in/yourhandle
+
+# Impressum and Datenschutzerklärung (German legal pages).
+legal:
+  fullName: Your Full Legal Name
+  address:                              # a real postal address, no PO boxes
+    - Street and House Number
+    - Postal Code City
+    - Country
+  supervisoryAuthority: Your local data protection supervisory authority
+
+# The timeline ("My Journey"). Sorted by start date automatically.
+experience:
+  - id: example-role                    # used in the URL: /experience/example-role
+    type: work                          # work, education, certificate or other
+    title: Software Developer
+    organization: Example Company, City # line under the title on the card
+    subtitle: ""                        # (not shown yet) e.g. "Working student, part-time"
+    start: 2024-02
+    end: ""                             # empty means ongoing
+    summary: |
+      One or two sentences on what you did there.
+    highlights: []                      # (not shown yet) list of bullet points
+    next: ""                            # (not shown yet) what's coming up in this role
+    skills: [Python, Bash]
+    links: [https://example.com]
+    certificates: []                    # e.g. - {name: B.Sc. transcript, grade: "1.8", url: https://...}
+
+  - id: example-degree
+    type: education
+    title: B.Sc. Computer Science
+    organization: Example University
+    start: 2020-10
+    end: 2024-01
+    summary: |
+      What you studied and what you focused on.
+    skills: [Java, OOP]
+
+# Projects, shown in this order.
+projects:
+  - id: example-project                 # used in the URL: /projects/example-project
+    title: Example Project
+    description: One line for the project card.
+    summary: |
+      A few sentences for the project's own page.
+    highlights: []                      # (not shown yet) "What I built" bullet points
+    status: ""                          # (not shown yet) e.g. "Open source soon"
+    technologies: [Flutter, Dart]
+    repoUrl: https://github.com/yourhandle/example-project
+    liveUrl: ""
+    imageUrl: ""                        # direct link to an image file; empty shows a placeholder
+    featured: true                      # adds a star
+
+# (not shown yet) Skills section, one line per group.
+skills:
+  - group: Programming
+    items: [Python, Java]
+
+# (not shown yet)
+languages:
+  - name: English
+    level: Fluent (C1)
+
+# (not shown yet)
+volunteering: ""

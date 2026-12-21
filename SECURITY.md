@@ -12,21 +12,13 @@ Nothing secret belongs in this repository. Where each kind of value lives:
 
 | Value | Where it lives |
 |---|---|
-| Personal / Impressum data (name, address, phone, email, bio) | GitHub Actions secrets (`LEGAL_*`), written to the gitignored `lib/personal_info.dart` at build time |
+| Personal / Impressum data, bio, timeline, projects, portrait | A separate private content repository, checked out into the gitignored `content/` at build time |
+| Content repository read token | GitHub Actions secret `CONTENT_REPO_TOKEN` (read-only Contents on that one repository) |
 | Cloudflare deploy credentials | GitHub Actions secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` |
-| Firebase service-account / admin keys | Never in this repo. Keep them local (gitignored) or in a secret store |
-| Firebase client config (`lib/firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`) | Committed on purpose, see below |
 
-### Why the Firebase API keys are committed
-
-Firebase client API keys only identify the project; they ship inside every
-web build anyway and are
-[not secret](https://firebase.google.com/docs/projects/api-keys). Data access
-is controlled by **Firestore security rules**, which are not in this repo. The
-site only reads `timelineEvents` and `portFolioItems`, so the rules should allow
-public `read` on those two collections and deny every `write` and every other
-collection. If you fork this, also restrict your web API key to your domains
-(HTTP referrers) in Google Cloud Console.
+Older commits contain public Firebase client config from when the site used
+Firestore. Those keys only identify a project and are not secret; see
+`.gitleaks.toml`.
 
 ### Recommended deploy token scope
 
@@ -37,7 +29,7 @@ one account. Don't use a global API key.
 
 `.github/workflows/secret-scan.yml` runs [gitleaks](https://github.com/gitleaks/gitleaks)
 over the full history on every push and pull request. `.gitleaks.toml`
-allowlists only the public Firebase keys above. To scan locally before
+allowlists only those old public Firebase keys. To scan locally before
 pushing:
 
 ```

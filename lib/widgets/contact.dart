@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../personal_info.dart';
-import '../site_config.dart';
+import '../content.dart';
 
-/// "Get in touch" section: email, LinkedIn and, when [PersonalInfo.cvUrl]
+/// "Get in touch" section: email, LinkedIn and, when [SiteContent.cvUrl]
 /// is set, a CV download.
 class ContactSection extends StatelessWidget {
   const ContactSection({super.key});
@@ -37,7 +36,7 @@ class ContactSection extends StatelessWidget {
               Container(width: 48, height: 3, color: colorScheme.primary),
               const SizedBox(height: 32),
               Text(
-                SiteConfig.contactIntro,
+                SiteContent.contactIntro,
                 style: textTheme.bodyLarge?.copyWith(fontSize: 18, height: 1.7),
               ),
               const SizedBox(height: 32),
@@ -46,18 +45,18 @@ class ContactSection extends StatelessWidget {
                 runSpacing: 16,
                 children: [
                   FilledButton.icon(
-                    onPressed: () => _open(PersonalInfo.emailUri),
+                    onPressed: () => _open(SiteContent.emailUri),
                     icon: const FaIcon(FontAwesomeIcons.envelope, size: 16),
-                    label: Text(PersonalInfo.email),
+                    label: Text(SiteContent.email),
                   ),
                   OutlinedButton.icon(
-                    onPressed: () => _open(PersonalInfo.linkedinUrl),
+                    onPressed: () => _open(SiteContent.linkedinUrl),
                     icon: const FaIcon(FontAwesomeIcons.linkedin, size: 16),
                     label: const Text('LinkedIn'),
                   ),
-                  if (PersonalInfo.cvUrl.isNotEmpty)
+                  if (SiteContent.cvUrl.isNotEmpty)
                     OutlinedButton.icon(
-                      onPressed: () => _open(PersonalInfo.cvUrl),
+                      onPressed: () => _open(SiteContent.cvUrl),
                       icon: const FaIcon(FontAwesomeIcons.filePdf, size: 16),
                       label: const Text('Download CV (PDF)'),
                     ),

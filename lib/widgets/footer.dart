@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../personal_info.dart';
+import '../content.dart';
 import 'legal_page.dart';
 
 /// Persistent footer shown at the bottom of the page so the legally
@@ -24,7 +24,7 @@ class Footer extends StatelessWidget {
           runSpacing: 8,
           children: [
             Text(
-              '© ${DateTime.now().year} ${PersonalInfo.displayName}',
+              '© ${DateTime.now().year} ${SiteContent.displayName}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
